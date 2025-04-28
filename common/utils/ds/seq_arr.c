@@ -5,6 +5,7 @@
  */
 
 #include "seq_arr.h"
+#include "utils.h"
 
 #include <assert.h>
 #include <stdlib.h>
@@ -28,8 +29,7 @@ static void maybe_shrink(seq_arr_t* arr)
   if (arr->size > MIN_SIZE && occ < 0.25) {
     assert(arr->cap > MIN_SIZE);
     seq_arr_t tmp = {.data = NULL, .size = arr->size, .elt_size = arr->elt_size, .cap = arr->cap / 2};
-    tmp.data = calloc(tmp.cap, tmp.elt_size);
-    assert(tmp.data != NULL && "Memory exhausted");
+    tmp.data = calloc_or_fail(tmp.cap, tmp.elt_size);
     assert(arr->size <= tmp.cap);
     memcpy(tmp.data, arr->data, arr->size * arr->elt_size);
     free(arr->data);
@@ -42,8 +42,7 @@ void seq_arr_init(seq_arr_t* arr, size_t elt_size) //__attribute__(malloc)
   assert(arr != NULL);
   seq_arr_t tmp = {.data = NULL, .size = 0, .elt_size = elt_size, .cap = MIN_SIZE};
   memcpy(arr, &tmp, sizeof(seq_arr_t));
-  arr->data = calloc(arr->cap, elt_size);
-  assert(arr->data != NULL);
+  arr->data = calloc_or_fail(arr->cap, elt_size);
 }
 
 void seq_arr_free(seq_arr_t* arr, void (*free_func)(void*))
