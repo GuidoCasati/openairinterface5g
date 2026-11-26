@@ -12,8 +12,6 @@ target_link_libraries(nr_nas PUBLIC
     fgs_lib
     fgs_5gmm_lib
     fgs_5gsm_lib
-    fgs_5gmm_ies_lib
-    nas_common_ies_lib
     nas_utils
     ds
     UTIL

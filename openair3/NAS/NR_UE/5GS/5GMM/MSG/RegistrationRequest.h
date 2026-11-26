@@ -7,17 +7,66 @@
  */
 
 #include <stdint.h>
-#include "FGMMCapability.h"
-#include "FGSMobileIdentity.h"
-#include "FGSRegistrationType.h"
+#include <stdbool.h>
+#include "fgmm_ies.h"
 #include "MessageType.h"
-#include "NasKeySetIdentifier.h"
-#include "NrUESecurityCapability.h"
 #include "SecurityHeaderType.h"
-#include "FGCNasMessageContainer.h"
 
 #ifndef REGISTRATION_REQUEST_H_
 #define REGISTRATION_REQUEST_H_
+
+typedef uint8_t FGSRegistrationType;
+
+// clang-format off
+/* 3GPP TS 24.501 Table 9.11.3.7.1: 5GS registration type IE */
+#define INITIAL_REGISTRATION               0b001
+#define MOBILITY_REGISTRATION_UPDATING     0b010
+#define PERIODIC_REGISTRATION_UPDATING     0b011
+#define EMERGENCY_REGISTRATION             0b100
+#define REG_TYPE_RESERVED                  0b111
+// clang-format on
+
+int encode_5gs_registration_type(const FGSRegistrationType *fgsregistrationtype, bool follow_on_request);
+
+int decode_5gs_registration_type(FGSRegistrationType *fgsregistrationtype, uint8_t iei, uint8_t value);
+
+typedef struct {
+  uint8_t iei;
+  uint8_t length;
+  bool sgc;
+  bool iphc_cp_cIoT;
+  bool n3_data;
+  bool cp_cIoT;
+  bool restrict_ec;
+  bool lpp;
+  bool ho_attach;
+  bool s1_mode;
+  bool racs;
+  bool nssaa;
+  bool lcs;
+  bool v2x_cnpc5;
+  bool v2x_cepc5;
+  bool v2x;
+  bool up_cIoT;
+  bool srvcc;
+  bool ehc_CP_ciot;
+  bool multiple_eUP;
+  bool wusa;
+  bool cag;
+} FGMMCapability;
+
+int encode_5gmm_capability(uint8_t *buffer, const FGMMCapability *fgmmcapability, uint32_t len);
+
+typedef struct {
+  uint8_t iei;
+  uint8_t length;
+  uint8_t fg_EA;
+  uint8_t fg_IA;
+  uint8_t EEA;
+  uint8_t EIA;
+} NrUESecurityCapability;
+
+int encode_nrue_security_capability(const NrUESecurityCapability *nruesecuritycapability, uint8_t iei, uint8_t *buffer);
 
 // clang-format off
 # define REGISTRATION_REQUEST_NON_CURRENT_NATIVE_NAS_KEYSET_PRESENT           (1<<0)
@@ -79,7 +128,7 @@ typedef enum registration_request_iei_tag {
 typedef struct registration_request_msg_tag {
   /* Mandatory fields */
   FGSRegistrationType fgsregistrationtype;
-  NasKeySetIdentifier naskeysetidentifier;
+  FGSNasKeySetIdentifier naskeysetidentifier;
   FGSMobileIdentity fgsmobileidentity;
   /* Optional fields */
   FGCNasMessageContainer fgsnasmessagecontainer;

@@ -8,8 +8,7 @@
 
 #include "FGSNASSecurityModeComplete.h"
 #include <stdint.h>
-#include "FGCNasMessageContainer.h"
-#include "FGSMobileIdentity.h"
+#include "fgmm_ies.h"
 
 int encode_fgs_security_mode_complete(const fgs_security_mode_complete_msg *fgs_security_mode_comp, uint8_t *buffer, uint32_t len)
 {

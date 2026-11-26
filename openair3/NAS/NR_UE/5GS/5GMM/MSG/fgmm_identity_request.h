@@ -8,7 +8,7 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include "common/utils/ds/byte_array.h"
-#include "FGSMobileIdentity.h"
+#include "fgmm_ies.h"
 
 typedef struct {
   fgs_identity_type_t fgsmobileidentity;

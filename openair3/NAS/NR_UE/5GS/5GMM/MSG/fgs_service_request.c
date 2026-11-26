@@ -12,8 +12,7 @@
 #include "TLVDecoder.h"
 #include "common/utils/eq_check.h"
 #include "fgs_service_request.h"
-#include "FGSMobileIdentity.h"
-#include "NasKeySetIdentifier.h"
+#include "fgmm_ies.h"
 #include "ServiceType.h"
 
 #define LEN_FGS_MOBILE_ID_CONTENTS_SIZE 2 // octets
@@ -49,7 +48,7 @@ int encode_fgs_service_request(uint8_t *buffer, const fgs_service_request_msg_t 
 
   // Service type + ngKSI (1 octet) (M)
   *buffer = ((service_request->serviceType & 0x0f) << 4)
-            | (encode_nas_key_set_identifier(&service_request->naskeysetidentifier, IEI_NULL) & 0x0f);
+            | (encode_fgs_nas_key_set_identifier(&service_request->naskeysetidentifier, IEI_NULL) & 0x0f);
   encoded++;
   len -= 1;
 
@@ -105,7 +104,7 @@ int decode_fgs_service_request(fgs_service_request_msg_t *sr, const uint8_t *buf
   // Service type (1/2 octet) (M)
   sr->serviceType = *buffer >> 4;
   // KSI (1/2 octet) (M)
-  if ((decoded_rc = decode_nas_key_set_identifier(&sr->naskeysetidentifier, IEI_NULL, *buffer & 0x0f)) < 0) {
+  if ((decoded_rc = decode_fgs_nas_key_set_identifier(&sr->naskeysetidentifier, IEI_NULL, *buffer & 0x0f)) < 0) {
     return decoded_rc;
   }
   decoded++;

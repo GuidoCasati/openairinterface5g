@@ -6,4 +6,4 @@ add_library(nas_utils OBJECT
 )
 target_link_libraries(nas_utils PUBLIC log_headers)
 
-target_include_directories(nas_utils PRIVATE .)
+target_include_directories(nas_utils PUBLIC .)

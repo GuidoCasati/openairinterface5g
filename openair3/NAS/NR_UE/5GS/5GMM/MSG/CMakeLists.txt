@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-CSSL-1.0
 
 add_library(fgs_5gmm_lib OBJECT
-    ../fgmm_ies.c
     fgs_service_request.c
     fgmm_service_accept.c
     fgmm_service_reject.c
@@ -21,6 +20,6 @@ add_library(fgs_5gmm_lib OBJECT
     fgmm_configuration_update_command.c
 )
 
-target_link_libraries(fgs_5gmm_lib PUBLIC fgs_5gmm_ies_lib)
+target_link_libraries(fgs_5gmm_lib PUBLIC nas_utils)
 
-target_include_directories(fgs_5gmm_lib PUBLIC .. PRIVATE ../IES/ ../../)
+target_include_directories(fgs_5gmm_lib PUBLIC . .. PRIVATE ../../)

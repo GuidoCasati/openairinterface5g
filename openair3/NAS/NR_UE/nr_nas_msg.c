@@ -17,16 +17,11 @@
 #include <unistd.h>
 #include "common/utils/ds/byte_array.h"
 #include "common/utils/nr/nr_common.h"
-#include "AuthenticationResponseParameter.h"
-#include "FGCNasMessageContainer.h"
 #include "FGSAuthenticationResponse.h"
 #include "FGSDeregistrationRequestUEOriginating.h"
-#include "FGSDeregistrationType.h"
 #include "FGSNASSecurityModeComplete.h"
 #include "FGSNASSecurityModeReject.h"
 #include "FGSUplinkNasTransport.h"
-#include "NasKeySetIdentifier.h"
-#include "NrUESecurityCapability.h"
 #include "OctetString.h"
 #include "PduSessionEstablishRequest.h"
 #include "PduSessionEstablishmentAccept.h"
@@ -35,7 +30,6 @@
 #include "RegistrationAccept.h"
 #include "RegistrationComplete.h"
 #include "RegistrationRequest.h"
-#include "SORTransparentContainer.h"
 #include "FGSIdentityResponse.h"
 #include "fgmm_authentication_failure.h"
 #include "fgmm_authentication_request.h"
@@ -942,7 +936,7 @@ static FGSRegistrationType set_fgs_ksi(nr_ue_nas_t *nas)
   if (nas->security_container && nas->security_container->integrity_context && nas->ksi)
     return *nas->ksi & 0x07;
 
-  return NAS_KEY_SET_IDENTIFIER_NOT_AVAILABLE;
+  return FGS_NAS_KEY_SET_IDENTIFIER_NOT_AVAILABLE;
 }
 
 /**
@@ -1043,7 +1037,7 @@ void generateRegistrationRequest(as_nas_info_t *initialNasMsg, nr_ue_nas_t *nas,
     return;
   }
   // NAS Key Set Identifier
-  rr->naskeysetidentifier.tsc = NAS_KEY_SET_IDENTIFIER_NATIVE;
+  rr->naskeysetidentifier.tsc = FGS_NAS_KEY_SET_IDENTIFIER_NATIVE;
   rr->naskeysetidentifier.naskeysetidentifier = set_fgs_ksi(nas);
   size += 1;
 
@@ -1160,7 +1154,7 @@ void generateServiceRequest(as_nas_info_t *initialNasMsg, nr_ue_nas_t *nas, bool
   // Service Type
   mm_msg->serviceType = SERVICE_TYPE_DATA;
   // NAS key set identifier
-  mm_msg->naskeysetidentifier.tsc = NAS_KEY_SET_IDENTIFIER_NATIVE;
+  mm_msg->naskeysetidentifier.tsc = FGS_NAS_KEY_SET_IDENTIFIER_NATIVE;
   mm_msg->naskeysetidentifier.naskeysetidentifier = set_fgs_ksi(nas);
   size += 1;
   // 5G-S-TMSI
@@ -1398,8 +1392,8 @@ static void handle_fgmm_authentication_request(nr_ue_nas_t *nas, as_nas_info_t *
   }
   size += decoded;
   // NAS key set identifier (Mandatory)
-  if ((decoded = decode_nas_key_set_identifier(&msg.ngKSI, 0, buffer->buf[decoded])) < 0) {
-    LOG_E(NAS, "decode_nas_key_set_identifier failure in NAS Authentication Request handling\n");
+  if ((decoded = decode_fgs_nas_key_set_identifier(&msg.ngKSI, 0, buffer->buf[decoded])) < 0) {
+    LOG_E(NAS, "decode_fgs_nas_key_set_identifier failure in NAS Authentication Request handling\n");
     return;
   }
   size += decoded;

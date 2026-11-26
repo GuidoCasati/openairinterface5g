@@ -8,6 +8,6 @@ add_library(fgs_5gsm_lib OBJECT
   PduSessionModificationComplete.c
 )
 
-target_link_libraries(fgs_5gsm_lib PUBLIC nas_common_ies_lib log_headers packet_filter_lib)
+target_link_libraries(fgs_5gsm_lib PUBLIC log_headers packet_filter_lib)
 
 target_include_directories(fgs_5gsm_lib PUBLIC . .. ../../)

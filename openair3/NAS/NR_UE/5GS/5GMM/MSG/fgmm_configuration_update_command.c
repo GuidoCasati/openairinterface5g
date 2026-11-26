@@ -7,7 +7,7 @@
 #include "common/utils/utils.h"
 #include "common/utils/eq_check.h"
 #include "fgs_nas_utils.h"
-#include "fgmm_lib.h"
+#include "fgmm_ies.h"
 
 #define IEI_CONFIGURATION_UPDATE_INDICATION 0xD
 #define CONFIGURATION_UPDATE_ACK 0x01

@@ -7,8 +7,7 @@
  */
 
 #include <stdint.h>
-#include "FGCNasMessageContainer.h"
-#include "FGSMobileIdentity.h"
+#include "fgmm_ies.h"
 #include "MessageType.h"
 #include "SecurityHeaderType.h"
 

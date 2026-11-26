@@ -7,6 +7,11 @@
  */
 
 #include "RegistrationRequest.h"
+#include <stdbool.h>
+#include <string.h>
+#include <stdio.h>
+#include "TLVDecoder.h"
+#include "TLVEncoder.h"
 #include <stdint.h>
 #include "T.h"
 #include "nas_log.h"
@@ -28,7 +33,7 @@ int decode_registration_request(registration_request_msg *registration_request, 
     LOG_FUNC_RETURN(decoded_result);
   }
 
-  if ((decoded_result = decode_nas_key_set_identifier(&registration_request->naskeysetidentifier, IEI_NULL, *(buffer + decoded) >> 4))
+  if ((decoded_result = decode_fgs_nas_key_set_identifier(&registration_request->naskeysetidentifier, IEI_NULL, *(buffer + decoded) >> 4))
       < 0) {
     //         return decoded_result;
     LOG_FUNC_RETURN(decoded_result);
@@ -53,7 +58,7 @@ int encode_registration_request(const registration_request_msg *registration_req
   int encode_result = 0;
   bool is_for = true; // Follow-on request pending
 
-  *(buffer + encoded) = ((encode_nas_key_set_identifier(&registration_request->naskeysetidentifier, IEI_NULL) & 0x0f) << 4)
+  *(buffer + encoded) = ((encode_fgs_nas_key_set_identifier(&registration_request->naskeysetidentifier, IEI_NULL) & 0x0f) << 4)
                         | (encode_5gs_registration_type(&registration_request->fgsregistrationtype, is_for) & 0x0f);
   encoded++;
 
@@ -85,5 +90,109 @@ int encode_registration_request(const registration_request_msg *registration_req
   }
 
   // TODO, Encoding optional fields
+  return encoded;
+}
+
+#define NO_FOLLOW_ON_REQUEST 0x0
+#define FOLLOW_ON_REQUEST 0x08
+
+int decode_5gs_registration_type(FGSRegistrationType *fgsregistrationtype, uint8_t iei, uint8_t value)
+{
+  int decoded = 0;
+  uint8_t *buffer = &value;
+  if (iei > 0) {
+    CHECK_IEI_DECODER((*buffer & 0xf0), iei);
+  }
+
+  *fgsregistrationtype = *buffer & 0x7;
+  decoded++;
+
+  return decoded;
+}
+
+/**
+ * @brief Encode 5GS registration type (9.11.3.7 of 3GPP TS 24.501)
+ *        Note: mandatory IE (IEI = 0)
+ */
+int encode_5gs_registration_type(const FGSRegistrationType *fgsregistrationtype, bool follow_on_request)
+{
+  // Follow-on request bit
+  uint8_t foR = follow_on_request ? FOLLOW_ON_REQUEST : NO_FOLLOW_ON_REQUEST;
+  // Return encoded value
+  return (foR | (*fgsregistrationtype & 0x7));
+}
+
+#define MIN_LENGTH_5GMM_CAPABILITY 3
+
+/**
+ * @brief Encode 5GMM Capability IE (9.11.3 of 3GPP TS 24.501)
+ */
+int encode_5gmm_capability(uint8_t *buffer, const FGMMCapability *fgmmcapability, uint32_t len)
+{
+  int encoded = 0;
+
+  // Ensure buffer length is sufficient
+  if (len < MIN_LENGTH_5GMM_CAPABILITY) {
+    printf("Buffer length insufficient for encoding 5GMM capability\n");
+    return -1;
+  }
+
+  if (fgmmcapability->iei) {
+    *buffer = fgmmcapability->iei;
+    encoded++;
+  } else {
+    printf("Missing IEI in fgmmcapability\n");
+  }
+
+  buffer[encoded] = fgmmcapability->length;
+  encoded++;
+
+  // Encode octet 3 (mandatory)
+  buffer[encoded] = (fgmmcapability->sgc << 7) | (fgmmcapability->iphc_cp_cIoT << 6) | (fgmmcapability->n3_data << 5)
+                    | (fgmmcapability->cp_cIoT << 4) | (fgmmcapability->restrict_ec << 3) | (fgmmcapability->lpp << 2)
+                    | (fgmmcapability->ho_attach << 1) | fgmmcapability->s1_mode;
+  encoded++;
+
+  // Encode octet 4
+  if (fgmmcapability->length >= 2) {
+    buffer[encoded] = (fgmmcapability->racs << 7) | (fgmmcapability->nssaa << 6) | (fgmmcapability->lcs << 5)
+                      | (fgmmcapability->v2x_cnpc5 << 4) | (fgmmcapability->v2x_cepc5 << 3) | (fgmmcapability->v2x << 2)
+                      | (fgmmcapability->up_cIoT << 1) | fgmmcapability->srvcc;
+    encoded++;
+  }
+
+  // Encode octet 5
+  if (fgmmcapability->length >= 3) {
+    buffer[encoded] = (fgmmcapability->ehc_CP_ciot << 3) | (fgmmcapability->multiple_eUP << 2) | (fgmmcapability->wusa << 1)
+                      | fgmmcapability->cag;
+    encoded++;
+  }
+
+  // Encode octets 6 - 15
+  if (fgmmcapability->length >= 4)
+    memset(&buffer[encoded], 0, fgmmcapability->length - 3);
+
+  return encoded;
+}
+
+int encode_nrue_security_capability(const NrUESecurityCapability *nruesecuritycapability, uint8_t iei, uint8_t *buffer)
+{
+  int encoded = 0;
+  if (iei) {
+    *buffer = nruesecuritycapability->iei;
+    encoded++;
+    *(buffer + encoded) = nruesecuritycapability->length;
+    encoded++;
+    *(buffer + encoded) = nruesecuritycapability->fg_EA;
+    encoded++;
+    *(buffer + encoded) = nruesecuritycapability->fg_IA;
+    encoded++;
+    *(buffer + encoded) = nruesecuritycapability->EEA;
+    encoded++;
+    *(buffer + encoded) = nruesecuritycapability->EIA;
+    encoded++;
+    if ((nruesecuritycapability->length - 4) > 0)
+      encoded = encoded + nruesecuritycapability->length - 4;
+  }
   return encoded;
 }

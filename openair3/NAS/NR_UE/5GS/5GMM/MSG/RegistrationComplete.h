@@ -4,11 +4,30 @@
 
 #include <stdint.h>
 #include "MessageType.h"
-#include "SORTransparentContainer.h"
+#include "OctetString.h"
 #include "SecurityHeaderType.h"
 
 #ifndef REGISTRATION_COMPLETE_H_
 #define REGISTRATION_COMPLETE_H_
+
+#define SOR_TRANSPARENT_CONTAINER_MINIMUM_LENGTH 2 // [length]+[length]
+#define SOR_TRANSPARENT_CONTAINER_MAXIMUM_LENGTH 65538 // [IEI]+[length]+[length]+[ESM msg]
+
+typedef struct SORTransparentContainer_tag {
+  OctetString sortransparentcontainercontents;
+} SORTransparentContainer;
+
+int encode_sor_transparent_container(const SORTransparentContainer *sortransparentcontainer,
+                                     uint8_t iei,
+                                     uint8_t *buffer,
+                                     uint32_t len);
+
+int decode_sor_transparent_container(SORTransparentContainer *sortransparentcontainer,
+                                     uint8_t iei,
+                                     const uint8_t *buffer,
+                                     uint32_t len);
+
+void dump_sor_transparent_container_xml(SORTransparentContainer *sortransparentcontainer, uint8_t iei);
 
 typedef struct registration_complete_msg_tag {
   /* Optional fields */

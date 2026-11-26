@@ -13,7 +13,7 @@
 
 #include "SecurityHeaderType.h"
 #include "MessageType.h"
-#include "FGSMobileIdentity.h"
+#include "fgmm_ies.h"
 #include "ds/byte_array.h"
 
 #ifndef REGISTRATION_ACCEPT_H_

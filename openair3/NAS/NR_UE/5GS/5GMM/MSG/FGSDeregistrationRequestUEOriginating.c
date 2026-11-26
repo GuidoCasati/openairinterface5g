@@ -16,7 +16,7 @@ int encode_fgs_deregistration_request_ue_originating(const fgs_deregistration_re
   *(buffer + encoded) = ((dt->switchoff & 0x1) << 7) | ((dt->reregistration_required & 0x1) << 6) | ((dt->access_type & 0x3) << 4);
 
   int encode_result;
-  if ((encode_result = encode_nas_key_set_identifier(&drr->naskeysetidentifier, IEI_NULL)) < 0)
+  if ((encode_result = encode_fgs_nas_key_set_identifier(&drr->naskeysetidentifier, IEI_NULL)) < 0)
     return encode_result;
 
   encoded++;

@@ -11,7 +11,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include "as_message.h"
-#include "FGSMobileIdentity.h"
+#include "fgmm_ies.h"
 #include "secu_defs.h"
 #include "fgmm_ies.h"
 #include "nr_ue_tun.h"

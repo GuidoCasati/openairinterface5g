@@ -8,12 +8,9 @@
 
 #include "ProtocolDiscriminator.h"
 #include "SecurityHeaderType.h"
-#include "NasKeySetIdentifier.h"
 #include "ServiceType.h"
-#include "FGCNasMessageContainer.h"
-#include "MessageType.h"
-#include "FGSMobileIdentity.h"
 #include "fgmm_ies.h"
+#include "MessageType.h"
 
 #ifndef FGS_SERVICE_REQUEST_H_
 #define FGS_SERVICE_REQUEST_H_
@@ -30,7 +27,7 @@
 
 typedef struct {
   /* Mandatory fields */
-  NasKeySetIdentifier naskeysetidentifier;
+  FGSNasKeySetIdentifier naskeysetidentifier;
   ServiceType serviceType: 4;
   Stmsi5GSMobileIdentity_t fiveg_s_tmsi;
   /* Optional fields */

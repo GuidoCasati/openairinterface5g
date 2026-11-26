@@ -115,7 +115,8 @@ static void test_service_request(void)
   uint32_t tmsi = 0x56789ABC;
   uint8_t container_data[] = {0xde, 0xad, 0xbe};
   fgs_service_request_msg_t original_msg = {
-      .naskeysetidentifier = {.tsc = NAS_KEY_SET_IDENTIFIER_NATIVE, .naskeysetidentifier = NAS_KEY_SET_IDENTIFIER_NOT_AVAILABLE},
+      .naskeysetidentifier = {.tsc = FGS_NAS_KEY_SET_IDENTIFIER_NATIVE,
+                              .naskeysetidentifier = FGS_NAS_KEY_SET_IDENTIFIER_NOT_AVAILABLE},
       .serviceType = SERVICE_TYPE_DATA,
       .fiveg_s_tmsi = {.digit1 = DIGIT1,
                        .typeofidentity = FGS_MOBILE_IDENTITY_5GS_TMSI,

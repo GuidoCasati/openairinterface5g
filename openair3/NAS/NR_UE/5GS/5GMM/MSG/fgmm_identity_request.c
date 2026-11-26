@@ -4,7 +4,7 @@
 
 #include "fgmm_identity_request.h"
 #include <string.h>
-#include "FGSMobileIdentity.h"
+#include "fgmm_ies.h"
 #include "common/utils/eq_check.h"
 
 int decode_fgs_identity_request(fgs_identity_request_msg_t *msg, const byte_array_t *buffer)

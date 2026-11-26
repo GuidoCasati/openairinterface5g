@@ -77,7 +77,6 @@ Layout under [`openair3/NAS/NR_UE/5GS/`](../openair3/NAS/NR_UE/5GS):
 ├── fgs_nas_utils.h            UPDATE/ENCODE/DECODE macros
 ├── 5GMM/
 │   ├── fgmm_ies.{c,h}         §9.11.3 shared 5GMM IEs
-│   ├── IES/                   per-IE codecs (mobile identity, ...)
 │   └── MSG/                   §8.2 per-PDU codecs
 └── 5GSM/
     ├── fgsm_ies.{c,h}         §9.11.4 shared 5GSM IEs
@@ -91,14 +90,13 @@ Layout under [`openair3/NAS/NR_UE/5GS/`](../openair3/NAS/NR_UE/5GS):
 | [`fgs_nas_lib.h`](../openair3/NAS/NR_UE/5GS/fgs_nas_lib.h) / [`.c`](../openair3/NAS/NR_UE/5GS/fgs_nas_lib.c) | Shared message format (TS 24.501 clause 9.1.1): message types (tables 9.7.1 / 9.7.2), security header, plain 5GMM/5GSM headers |
 | [`fgs_common_ies.h`](../openair3/NAS/NR_UE/5GS/fgs_common_ies.h) / [`.c`](../openair3/NAS/NR_UE/5GS/fgs_common_ies.c) | Common IEs (clause 9.11.2): EAP, GPRS timer |
 | [`fgs_nas_utils.h`](../openair3/NAS/NR_UE/5GS/fgs_nas_utils.h) | NAS helpers, macros (`UPDATE_BYTE_ARRAY`, `ENCODE_NAS_IE`, `DECODE_NAS_IE`) |
-| [`5GMM/fgmm_ies.h`](../openair3/NAS/NR_UE/5GS/5GMM/fgmm_ies.h) / [`.c`](../openair3/NAS/NR_UE/5GS/5GMM/fgmm_ies.c) | Shared 5GMM IEs (clause 9.11.3) |
-| [`5GMM/IES/`](../openair3/NAS/NR_UE/5GS/5GMM/IES) | Per-IE codecs (mobile identity, registration type, capabilities, ...) |
-| [`5GMM/MSG/`](../openair3/NAS/NR_UE/5GS/5GMM/MSG) | 5GMM message payloads (clause 8.2) |
+| [`5GMM/fgmm_ies.h`](../openair3/NAS/NR_UE/5GS/5GMM/fgmm_ies.h) / [`.c`](../openair3/NAS/NR_UE/5GS/5GMM/fgmm_ies.c) | Shared 5GMM IEs (clause 9.11.3): cause, PSI status, mobile identity, NAS message container |
+| [`5GMM/MSG/`](../openair3/NAS/NR_UE/5GS/5GMM/MSG) | 5GMM message payloads (clause 8.2); message-local IEs live with their PDU |
 | [`5GSM/fgsm_ies.h`](../openair3/NAS/NR_UE/5GS/5GSM/fgsm_ies.h) / [`.c`](../openair3/NAS/NR_UE/5GS/5GSM/fgsm_ies.c) | Shared 5GSM IEs (clause 9.11.4) |
 | [`5GSM/QoS/`](../openair3/NAS/NR_UE/5GS/5GSM/QoS) | Packet filter |
 | [`5GSM/MSG/`](../openair3/NAS/NR_UE/5GS/5GSM/MSG) | 5GSM message payloads (clause 8.3) |
 
-Include / call direction (handlers -> message format and MSG; MSG -> IEs):
+Include / call direction (handlers -> message format and MSG; MSG -> shared IEs):
 
 ```mermaid
 flowchart TB
@@ -109,7 +107,6 @@ flowchart TB
   MM["5GMM/MSG/<Message><br/>§8.2"]
   SM["5GSM/MSG/<Message><br/>§8.3"]
   ML["5GMM/fgmm_ies<br/>§9.11.3"]
-  MI["5GMM/IES/"]
   SL["5GSM/fgsm_ies<br/>§9.11.4"]
   Q["5GSM/QoS/"]
   H --> F
@@ -117,7 +114,6 @@ flowchart TB
   H --> SM
   MM --> C
   MM --> ML
-  MM --> MI
   SM --> C
   SM --> SL
   SM --> Q

@@ -6,11 +6,22 @@
 #define FGS_DEREGISTRATION_REQUEST_UE_ORIGINATING_H_
 
 #include <stdint.h>
-#include "FGSDeregistrationType.h"
-#include "FGSMobileIdentity.h"
+#include "fgmm_ies.h"
 #include "MessageType.h"
-#include "NasKeySetIdentifier.h"
 #include "SecurityHeaderType.h"
+
+typedef struct FGSDeregistrationType_tag {
+#define NORMAL_DEREGISTRATION 0
+#define SWITCH_OFF 1
+  uint8_t switchoff: 1;
+#define REREGISTRATION_NOT_REQUIRED 0
+#define REREGISTRATION_REQUIRED 1
+  uint8_t reregistration_required: 1;
+#define TGPP_ACCESS 1
+#define NON_TGPP_ACCESS 2
+#define TGPP_AND_NON_TGPP_ACCESS 3
+  uint8_t access_type: 2;
+} FGSDeregistrationType;
 
 /*
  * Message name: De-registration request (UE originating de-registration)
@@ -22,7 +33,7 @@
 typedef struct fgs_deregistration_request_ue_originating_msg_tag {
   /* Mandatory fields */
   FGSDeregistrationType deregistrationtype;
-  NasKeySetIdentifier naskeysetidentifier;
+  FGSNasKeySetIdentifier naskeysetidentifier;
   FGSMobileIdentity fgsmobileidentity;
 } fgs_deregistration_request_ue_originating_msg;
 
