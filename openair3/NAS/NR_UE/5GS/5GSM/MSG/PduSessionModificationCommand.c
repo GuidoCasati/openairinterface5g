@@ -5,7 +5,7 @@
 #include <netinet/in.h>
 #include <arpa/inet.h>
 #include "PduSessionModificationCommand.h"
-#include "fgsm_lib.h"
+#include "fgsm_ies.h"
 #include "common/utils/LOG/log.h"
 #include "common/utils/utils.h"
 #include "fgs_nas_utils.h"

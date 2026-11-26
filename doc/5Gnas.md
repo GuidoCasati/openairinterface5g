@@ -68,42 +68,63 @@ Use `nas_lib_test` for isolated codec round-trips.
 
 ### Code Structure
 
-[openair3/NAS/NR_UE/nr_nas_msg.c](../openair3/NAS/NR_UE/nr_nas_msg.c):
-* NAS procedures and message handlers/callbacks
-* Integration with RRC (ITTI)
-* UE TUN state via [`nr_ue_tun`](../openair3/NAS/NR_UE/nr_ue_tun.h) (`pdu_tun[]`)
-* Invokes enc/dec libraries
-* Handles 5GMM state and mode
-* Does not call SDAP TUN APIs directly (RRC starts/stops TUN readers)
+Layout under [`openair3/NAS/NR_UE/5GS/`](../openair3/NAS/NR_UE/5GS):
 
-[openair3/NAS/NR_UE/5GS/fgs_nas_lib.c](../openair3/NAS/NR_UE/5GS/fgs_nas_lib.c):
+```text
+5GS/
+├── fgs_nas_lib.{c,h}          §9.1.1 message format (tables 9.7.1 / 9.7.2)
+├── fgs_common_ies.{c,h}       §9.11.2 common IEs
+├── fgs_nas_utils.h            UPDATE/ENCODE/DECODE macros
+├── 5GMM/
+│   ├── fgmm_ies.{c,h}         §9.11.3 shared 5GMM IEs
+│   ├── IES/                   per-IE codecs (mobile identity, ...)
+│   └── MSG/                   §8.2 per-PDU codecs
+└── 5GSM/
+    ├── fgsm_ies.{c,h}         §9.11.4 shared 5GSM IEs
+    ├── QoS/                   packet filter
+    └── MSG/                   §8.3 per-PDU codecs
+```
 
-* top-level encode/decode dispatch for NAS 5GMM/5GSM payloads
-* delegates message-specific encoding/decoding to `5GMM/MSG` and `5GSM/MSG`
+| Path | Role |
+|------|------|
+| [`nr_nas_msg.c`](../openair3/NAS/NR_UE/nr_nas_msg.c) | Procedures/handlers, RRC ITTI, 5GMM state/mode, TUN via [`nr_ue_tun`](../openair3/NAS/NR_UE/nr_ue_tun.h); plain/SP PDU union and `mm_msg_encode` (RRC owns TUN readers) |
+| [`fgs_nas_lib.h`](../openair3/NAS/NR_UE/5GS/fgs_nas_lib.h) / [`.c`](../openair3/NAS/NR_UE/5GS/fgs_nas_lib.c) | Shared message format (TS 24.501 clause 9.1.1): message types (tables 9.7.1 / 9.7.2), security header, plain 5GMM/5GSM headers |
+| [`fgs_common_ies.h`](../openair3/NAS/NR_UE/5GS/fgs_common_ies.h) / [`.c`](../openair3/NAS/NR_UE/5GS/fgs_common_ies.c) | Common IEs (clause 9.11.2): EAP, GPRS timer |
+| [`fgs_nas_utils.h`](../openair3/NAS/NR_UE/5GS/fgs_nas_utils.h) | NAS helpers, macros (`UPDATE_BYTE_ARRAY`, `ENCODE_NAS_IE`, `DECODE_NAS_IE`) |
+| [`5GMM/fgmm_ies.h`](../openair3/NAS/NR_UE/5GS/5GMM/fgmm_ies.h) / [`.c`](../openair3/NAS/NR_UE/5GS/5GMM/fgmm_ies.c) | Shared 5GMM IEs (clause 9.11.3) |
+| [`5GMM/IES/`](../openair3/NAS/NR_UE/5GS/5GMM/IES) | Per-IE codecs (mobile identity, registration type, capabilities, ...) |
+| [`5GMM/MSG/`](../openair3/NAS/NR_UE/5GS/5GMM/MSG) | 5GMM message payloads (clause 8.2) |
+| [`5GSM/fgsm_ies.h`](../openair3/NAS/NR_UE/5GS/5GSM/fgsm_ies.h) / [`.c`](../openair3/NAS/NR_UE/5GS/5GSM/fgsm_ies.c) | Shared 5GSM IEs (clause 9.11.4) |
+| [`5GSM/QoS/`](../openair3/NAS/NR_UE/5GS/5GSM/QoS) | Packet filter |
+| [`5GSM/MSG/`](../openair3/NAS/NR_UE/5GS/5GSM/MSG) | 5GSM message payloads (clause 8.3) |
 
-[openair3/NAS/NR_UE/5GS/NR_NAS_defs.h](../openair3/NAS/NR_UE/5GS/NR_NAS_defs.h):
+Include / call direction (handlers -> message format and MSG; MSG -> IEs):
 
-* 5GS NAS message types and security header definitions
-* shared NAS structures used by UE NAS handlers and encoders
-* prototypes for 5GMM header and security-header encode/decode, implementations in `fgs_nas_lib.c`
-
-[openair3/NAS/NR_UE/5GS/fgs_nas_utils.h](../openair3/NAS/NR_UE/5GS/fgs_nas_utils.h):
-
-* NAS helpers, macros
-
-[openair3/NAS/NR_UE/5GS/5GMM](../openair3/NAS/NR_UE/5GS/5GMM):
-
-* encoding/decoding functions and definitions for 5GMM NAS messages payloads
-
-[openair3/NAS/NR_UE/5GS/5GMM/MSG/fgmm_lib.c](../openair3/NAS/NR_UE/5GS/5GMM/MSG/fgmm_lib.c):
-
-[openair3/NAS/NR_UE/5GS/5GMM/MSG/fgmm_lib.h](../openair3/NAS/NR_UE/5GS/5GMM/MSG/fgmm_lib.h):
-
-* encoding/decoding functions and definitions for common 5GMM IEs
-
-[openair3/NAS/NR_UE/5GS/5GSM](../openair3/NAS/NR_UE/5GS/5GSM):
-
-* encoding and decoding functions for 5GSM NAS messages payloads
+```mermaid
+flowchart TB
+  H["nr_nas_msg.c<br/>handlers / mm_msg_encode"]
+  F["fgs_nas_lib<br/>§9.1.1 message format"]
+  C["fgs_common_ies<br/>§9.11.2"]
+  U["fgs_nas_utils"]
+  MM["5GMM/MSG/<Message><br/>§8.2"]
+  SM["5GSM/MSG/<Message><br/>§8.3"]
+  ML["5GMM/fgmm_ies<br/>§9.11.3"]
+  MI["5GMM/IES/"]
+  SL["5GSM/fgsm_ies<br/>§9.11.4"]
+  Q["5GSM/QoS/"]
+  H --> F
+  H --> MM
+  H --> SM
+  MM --> C
+  MM --> ML
+  MM --> MI
+  SM --> C
+  SM --> SL
+  SM --> Q
+  MM --> U
+  SM --> U
+  C --> U
+```
 
 ## USIM Simulation
 

@@ -3,71 +3,24 @@
  */
 
 /*
- * This header file defines structures, macros,
- * and functions for the handling of common NAS 5GMM IEs.
- * This library is intended for use within the 5GMM encode/decode library only.
+ * 5GS mobility management (5GMM) information elements (9.11.3 of 3GPP TS 24.501)
+ * that are shared across 5GMM messages. Structures, macros, and encode/decode
+ * helpers intended for use within the 5GMM encode/decode library only.
  */
 
-#ifndef FGS_LIB_H
-#define FGS_LIB_H
+#ifndef FGMM_IES_H
+#define FGMM_IES_H
 
 #include <stdint.h>
 #include <stdbool.h>
-#include "fgs_nas_utils.h"
 #include "common/utils/ds/byte_array.h"
-#include "common/utils/utils.h"
+#include "common/utils/utils.h" /* text_info_t, TO_ENUM, TO_TEXT */
 
-/* PDU session status, reactivation result and uplink data status share the same bitmap. */
+/* PDU Session Status and PDU Session Reactivation Result IEs share the same bitmap
+   (TS 24.501 clauses 9.11.3.44 / 9.11.3.42) */
 #define MIN_PDU_SESSION_CONTENTS_LEN 2
 #define MAX_NUM_PSI 16
 #define MAX_NUM_PDU_ERRORS 256
-#define MAX_EAP_CONTENTS_LEN 1500
-
-/* This macro updates the local copy of
-   a byte_array_t pointer used for enc/dec */
-#define UPDATE_BYTE_ARRAY(ba, shift) \
-  do {                               \
-    (ba).buf += (shift);             \
-    (ba).len -= (shift);             \
-  } while (0)
-
-/* This macro checks the result of the encoder.
-   If successful, it updates the encoded bytes counter
-   and the local copy of the byte_array_t pointer.
-   Otherwise, it returns -1. */
-#define ENCODE_NAS_IE(ba, exp, encoded) \
-  do {                                  \
-    int ret = (exp);                    \
-    if (ret < 0) {                      \
-      return -1;                        \
-    }                                   \
-    (encoded) += ret;                   \
-    UPDATE_BYTE_ARRAY((ba), ret);       \
-  } while (0)
-
-/* This macro checks the result of the decoder.
-   If successful, it updates the decoded bytes counter
-   and the local copy of the byte_array_t pointer.
-   Otherwise, it returns -1. */
-#define DECODE_NAS_IE(ba, exp, decoded) \
-  do {                                  \
-    int ret = (exp);                    \
-    if (ret < 0) {                      \
-      return -1;                        \
-    }                                   \
-    (decoded) += ret;                   \
-    UPDATE_BYTE_ARRAY((ba), ret);       \
-  } while (0)
-
-/* Timer value is incremented in multiples of 2 seconds,
-   1 minute, etc (10.5.7.3 of 3GPP TS 24.008) */
-#define FOREACH_TIMER_UNIT(TIMER_UNIT) \
-  TIMER_UNIT(TWO_SECONDS, 0x00)        \
-  TIMER_UNIT(ONE_MINUTE, 0x01)         \
-  TIMER_UNIT(DECIHOURS, 0x02)          \
-  TIMER_UNIT(DEACTIVATED, 0x07)
-
-typedef enum { FOREACH_TIMER_UNIT(TO_ENUM) } GPRS_Timer_t;
 
 typedef enum { PDU_SESSION_INACTIVE = 0, PDU_SESSION_ACTIVE } PSI_status_t;
 
@@ -141,21 +94,12 @@ typedef enum { FOREACH_CAUSE(TO_ENUM) } cause_id_t;
 
 static const text_info_t fgmm_cause_s[] = {FOREACH_CAUSE(TO_TEXT)};
 
-/* 10.5.7.3 3GPP TS 24.008 */
-typedef struct {
-  uint8_t value;
-  uint8_t unit;
-} gprs_timer_t;
+static const text_info_t cause_text_info[] = {FOREACH_CAUSE(TO_TEXT)};
 
 int encode_pdu_session_ie(byte_array_t *buffer, nas_service_IEI_t iei, const uint8_t *psi);
 int skip_pdu_session_ie(const uint8_t *buffer, size_t remaining);
 int decode_pdu_session_ie(uint8_t *psi, const byte_array_t *buffer, bool *present);
-int encode_gprs_timer_ie(byte_array_t *buffer, nas_service_IEI_t iei, const gprs_timer_t *timer);
-int decode_gprs_timer_ie(gprs_timer_t *timer, const byte_array_t *buffer);
-bool eq_gprs_timer(const gprs_timer_t *a, const gprs_timer_t *b);
-int decode_eap_msg_ie(byte_array_t *eap_msg, const byte_array_t *buffer);
-int encode_eap_msg_ie(byte_array_t *buffer, const byte_array_t *msg);
 int encode_fgs_nas_cause(byte_array_t *buffer, const cause_id_t *cause);
 int decode_fgs_nas_cause(cause_id_t *cause, const byte_array_t *buffer);
 
-#endif /* FGS_LIB_H */
+#endif /* FGMM_IES_H */

@@ -8,7 +8,7 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include "fgs_nas_utils.h"
-#include "fgsm_lib.h"
+#include "fgsm_ies.h"
 
 /* PDU Session Modification Command Optional IE Identifiers - TS 24.501 Table 8.3.9.1.1 */
 

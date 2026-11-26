@@ -2,18 +2,20 @@
  * SPDX-License-Identifier: LicenseRef-CSSL-1.0
  */
 
-#include "fgmm_lib.h"
+/*
+ * 5GS mobility management (5GMM) information elements (9.11.3 of 3GPP TS 24.501)
+ * that are shared across 5GMM messages. Structures, macros, and encode/decode
+ * helpers intended for use within the 5GMM encode/decode library only.
+ */
+
+#include "fgmm_ies.h"
 #include <string.h>
 #include <arpa/inet.h> // For htons and ntohs
 #include <stdlib.h> // For malloc and free
 #include "common/utils/ds/byte_array.h"
-#include "common/utils/eq_check.h"
+#include "common/utils/eq_check.h" /* PRINT_ERROR */
 
-#define IEI_LEN 1
-#define GPRS_TIMER_LENGTH 3 // octets
 #define FGS_NAS_CAUSE_LENGTH 1
-#define MIN_EAP_MSG_LEN 7
-#define MIN_EAP_CONTENTS_LEN 4
 
 /**
  * Encode PDU Session Status and PDU session reactivation result (optional IEs)
@@ -112,122 +114,7 @@ int decode_pdu_session_ie(uint8_t *psi, const byte_array_t *buffer, bool *presen
   return 1 + pdu_session_status_len;
 }
 
-/* Encode GPRS Timer IE (3GPP TS 24.008 10.5.7.3) */
-int encode_gprs_timer_ie(byte_array_t *buffer, nas_service_IEI_t iei, const gprs_timer_t *timer)
-{
-  if (buffer->len < GPRS_TIMER_LENGTH) {
-    PRINT_ERROR("Buffer length is too short to encode the GPRS Timer IE\n");
-    return -1;
-  }
-
-  uint8_t *buf = buffer->buf;
-
-  int encoded = 0;
-  // IEI
-  buf[encoded++] = iei;
-  // length
-  buf[encoded++] = 1; // length field (1 octet)
-  // Unit and value (1 octet)
-  uint8_t encoded_byte = 0;
-  encoded_byte |= (timer->unit & 0x07) << 5;
-  encoded_byte |= timer->value & 0x1F;
-  buf[encoded++] = encoded_byte;
-
-  return encoded;
-}
-
-/* Decode GPRS Timer IE (3GPP TS 24.008 10.5.7.3) */
-int decode_gprs_timer_ie(gprs_timer_t *timer, const byte_array_t *buffer)
-{
-  if (buffer->len < GPRS_TIMER_LENGTH - IEI_LEN) {
-    PRINT_ERROR("Buffer length is too short to decode the GPRS Timer IE\n");
-    return -1;
-  }
-
-  int decoded = 1; // Skip length ie (1 octet)
-  // Extract unit and value
-  uint8_t *buf = buffer->buf;
-  timer->unit = (buf[decoded] >> 5) & 0x07;
-  timer->value = buf[decoded++] & 0x1F;
-  return decoded;
-}
-
-/** @brief Equality check for GPRS Timer */
-bool eq_gprs_timer(const gprs_timer_t *a, const gprs_timer_t *b)
-{
-  _EQ_CHECK_INT(a->value, b->value);
-  _EQ_CHECK_INT(a->unit, b->unit);
-  return true;
-}
-
-/** @brief Encode EAP message IE (3GPP TS 24.501 9.11.2.2) */
-int encode_eap_msg_ie(byte_array_t *buffer, const byte_array_t *msg)
-{
-  int encoded = 0;
-
-  // Sanity check on buffer length
-  if (buffer->len < MIN_EAP_MSG_LEN) {
-    PRINT_ERROR("Invalid buffer length %ld", buffer->len);
-    return -1;
-  }
-
-  // Sanity check on input length
-  if (msg->len < MIN_EAP_CONTENTS_LEN || msg->len > MAX_EAP_CONTENTS_LEN) {
-    PRINT_ERROR("Invalid EAP message length %ld", msg->len);
-    return -1;
-  }
-
-  // Encode IEI
-  buffer->buf[encoded++] = IEI_EAPMSG;
-
-  // Encode length of EAP message content
-  uint16_t len = htons(msg->len);
-  memcpy(&buffer->buf[encoded], &len, sizeof(len));
-  encoded += sizeof(len);
-
-  // Encode EAP message content
-  memcpy(&buffer->buf[encoded], msg->buf, msg->len);
-  encoded += msg->len;
-
-  return encoded;
-}
-
-/** @brief Decode EAP message IE (3GPP TS 24.501 9.11.2.2):
-    length of contents and message payload */
-int decode_eap_msg_ie(byte_array_t *eap_msg, const byte_array_t *buffer)
-{
-  int decoded = 0;
-  int min_len_to_decode = MIN_EAP_MSG_LEN - IEI_LEN;
-
-  // Check buffer length validity
-  if (buffer->len < min_len_to_decode) {
-    PRINT_ERROR("Invalid buffer for decoding EAP message IE");
-    return -1;
-  }
-
-  // Decode length IE
-  eap_msg->len = (buffer->buf[decoded] << 8) | buffer->buf[decoded + 1];
-  decoded += 2;
-
-  // Check payload length validity
-  if (eap_msg->len < MIN_EAP_CONTENTS_LEN || eap_msg->len > MAX_EAP_CONTENTS_LEN) {
-    PRINT_ERROR("Invalid EAP message length %ld", eap_msg->len);
-    return -1;
-  }
-
-  // Check for buffer overflow
-  if (buffer->len < decoded + eap_msg->len) {
-    PRINT_ERROR("Buffer too short for EAP message: %ld < %ld", buffer->len, decoded + eap_msg->len);
-    return -1;
-  }
-
-  // Copy EAP payload
-  memcpy(eap_msg->buf, &buffer->buf[decoded], eap_msg->len);
-  decoded += eap_msg->len;
-
-  return decoded;
-}
-
+/** @brief Encode 5GMM cause IE (TS 24.501 clause 9.11.3.2). */
 int encode_fgs_nas_cause(byte_array_t *buffer, const cause_id_t *cause)
 {
   uint32_t encoded = 0;
@@ -240,6 +127,7 @@ int encode_fgs_nas_cause(byte_array_t *buffer, const cause_id_t *cause)
   return encoded;
 }
 
+/** @brief Decode 5GMM cause IE (TS 24.501 clause 9.11.3.2). */
 int decode_fgs_nas_cause(cause_id_t *cause, const byte_array_t *buffer)
 {
   int decoded = 0;

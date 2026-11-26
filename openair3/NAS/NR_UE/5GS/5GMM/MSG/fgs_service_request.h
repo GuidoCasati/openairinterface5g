@@ -13,7 +13,7 @@
 #include "FGCNasMessageContainer.h"
 #include "MessageType.h"
 #include "FGSMobileIdentity.h"
-#include "fgmm_lib.h"
+#include "fgmm_ies.h"
 
 #ifndef FGS_SERVICE_REQUEST_H_
 #define FGS_SERVICE_REQUEST_H_

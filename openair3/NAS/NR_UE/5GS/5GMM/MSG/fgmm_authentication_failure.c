@@ -6,7 +6,7 @@
 #include <string.h>
 #include <arpa/inet.h> // For htons and ntohs
 #include <stdlib.h> // For malloc and free
-#include "fgmm_lib.h"
+#include "fgmm_ies.h"
 #include "common/utils/ds/byte_array.h"
 #include "common/utils/eq_check.h"
 #include "common/utils/utils.h"

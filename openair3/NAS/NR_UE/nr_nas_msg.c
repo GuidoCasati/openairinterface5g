@@ -8,7 +8,7 @@
 
 #include "nr_nas_msg.h"
 #include <netinet/in.h>
-#include "NR_NAS_defs.h"
+#include "fgs_nas_lib.h"
 #include <openssl/opensslv.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -19,8 +19,12 @@
 #include "common/utils/nr/nr_common.h"
 #include "AuthenticationResponseParameter.h"
 #include "FGCNasMessageContainer.h"
+#include "FGSAuthenticationResponse.h"
 #include "FGSDeregistrationRequestUEOriginating.h"
 #include "FGSDeregistrationType.h"
+#include "FGSNASSecurityModeComplete.h"
+#include "FGSNASSecurityModeReject.h"
+#include "FGSUplinkNasTransport.h"
 #include "NasKeySetIdentifier.h"
 #include "NrUESecurityCapability.h"
 #include "OctetString.h"
@@ -29,10 +33,15 @@
 #include "PduSessionModificationCommand.h"
 #include "PduSessionModificationComplete.h"
 #include "RegistrationAccept.h"
+#include "RegistrationComplete.h"
+#include "RegistrationRequest.h"
 #include "SORTransparentContainer.h"
 #include "FGSIdentityResponse.h"
+#include "fgmm_authentication_failure.h"
 #include "fgmm_authentication_request.h"
 #include "fgmm_identity_request.h"
+#include "fgs_service_request.h"
+#include "TLVEncoder.h"
 #include "T.h"
 #include "aka_functions.h"
 #include "assertions.h"
@@ -91,6 +100,92 @@ const char *nr_release_cause_desc[] = {"RRC_CONNECTION_FAILURE", "RRC_RESUME_FAI
 typedef enum { FOREACH_STATE(TO_ENUM) } security_state_t;
 
 static const text_info_t security_state_info[] = {FOREACH_STATE(TO_TEXT)};
+
+/* Plain / security-protected 5GMM PDUs (TS 24.501 §8.2) */
+typedef struct {
+  fgmm_msg_header_t header;
+  union {
+    registration_request_msg registration_request;
+    fgs_service_request_msg_t service_request;
+    fgmm_identity_response_msg fgs_identity_response;
+    fgs_authentication_response_msg fgs_auth_response;
+    fgmm_auth_failure_t fgmm_auth_failure;
+    fgs_deregistration_request_ue_originating_msg fgs_deregistration_request_ue_originating;
+    fgs_security_mode_complete_msg fgs_security_mode_complete;
+    fgs_security_mode_reject_msg fgs_security_mode_reject;
+    registration_complete_msg registration_complete;
+    fgs_uplink_nas_transport_msg uplink_nas_transport;
+  } mm_msg;
+} fgmm_nas_message_plain_t;
+
+typedef struct {
+  fgs_nas_message_security_header_t header;
+  fgmm_nas_message_plain_t plain;
+} fgmm_nas_msg_security_protected_t;
+
+/** @brief Encode a plain 5GMM NAS message (TS 24.501 clause 8.2). */
+static int mm_msg_encode(const fgmm_nas_message_plain_t *p, uint8_t *buffer, uint32_t len)
+{
+  uint8_t msg_type = p->header.message_type;
+  int enc_msg = 0;
+  int enc_header = _nas_mm_msg_encode_header(&p->header, buffer, len);
+
+  if (enc_header < 0) {
+    PRINT_ERROR("Failed to encode 5GMM message header\n");
+    return enc_header;
+  }
+
+  buffer += enc_header;
+  len -= enc_header;
+
+  switch (msg_type) {
+    case FGS_REGISTRATION_REQUEST:
+      enc_msg = encode_registration_request(&p->mm_msg.registration_request, buffer, len);
+      break;
+    case FGS_IDENTITY_RESPONSE:
+      enc_msg = encode_fgmm_identity_response(buffer, &p->mm_msg.fgs_identity_response, len);
+      break;
+    case FGS_AUTHENTICATION_RESPONSE:
+      enc_msg = encode_fgs_authentication_response(&p->mm_msg.fgs_auth_response, buffer, len);
+      break;
+    case FGS_AUTHENTICATION_FAILURE: {
+      byte_array_t ba = {.buf = buffer, .len = len};
+      enc_msg = encode_fgmm_auth_failure(&ba, &p->mm_msg.fgmm_auth_failure);
+      break;
+    }
+    case FGS_SECURITY_MODE_COMPLETE:
+      enc_msg = encode_fgs_security_mode_complete(&p->mm_msg.fgs_security_mode_complete, buffer, len);
+      break;
+    case FGS_SECURITY_MODE_REJECT: {
+      byte_array_t ba = {.buf = buffer, .len = len};
+      enc_msg = encode_fgs_security_mode_reject(&ba, &p->mm_msg.fgs_security_mode_reject);
+      break;
+    }
+    case FGS_UPLINK_NAS_TRANSPORT:
+      enc_msg = encode_fgs_uplink_nas_transport(&p->mm_msg.uplink_nas_transport, buffer, len);
+      break;
+    case FGS_DEREGISTRATION_REQUEST_UE_ORIGINATING:
+      enc_msg = encode_fgs_deregistration_request_ue_originating(&p->mm_msg.fgs_deregistration_request_ue_originating, buffer, len);
+      break;
+    case FGS_SERVICE_REQUEST:
+      enc_msg = encode_fgs_service_request(buffer, &p->mm_msg.service_request, len);
+      break;
+    case FGS_CONFIGURATION_UPDATE_COMPLETE:
+      enc_msg = 0; // 5GMM header only (TS 24.501 8.2.20)
+      break;
+    default:
+      LOG_TRACE(ERROR, " Unexpected message type: 0x%x", p->header.message_type);
+      enc_msg = TLV_ENCODE_WRONG_MESSAGE_TYPE;
+      break;
+  }
+
+  if (enc_msg < 0) {
+    PRINT_ERROR("Failed to encode 5GMM message\n");
+    return enc_msg;
+  }
+
+  return enc_header + enc_msg;
+}
 
 static fgmm_msg_header_t set_mm_header(fgs_nas_msg_t type, Security_header_t security)
 {

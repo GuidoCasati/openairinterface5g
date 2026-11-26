@@ -9,7 +9,7 @@
 #include <stdbool.h>
 #include "fgs_nas_utils.h"
 #include "common/utils/utils.h" // text_info_t, TO_ENUM, TO_TEXT
-#include "fgsm_lib.h"
+#include "fgsm_ies.h"
 
 /* PDU Session Establish Accept Optional IE Identifiers - TS 24.501 Table 8.3.2.1.1 */
 

@@ -5,7 +5,7 @@
 #ifndef FGS_REGISTRATION_REJECT_H
 #define FGS_REGISTRATION_REJECT_H
 
-#include "fgmm_lib.h"
+#include "fgmm_ies.h"
 #include "common/utils/ds/byte_array.h"
 
 typedef struct {

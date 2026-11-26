@@ -9,7 +9,7 @@
 #include "common/utils/utils.h" // For malloc_or_fail
 #include "common/utils/ds/byte_array.h" // For byte_array_t
 #include "common/utils/eq_check.h"
-#include "fgmm_lib.h"
+#include "fgmm_ies.h"
 
 /** @brief Encode Service Accept (8.2.17 of 3GPP TS 24.501) */
 int encode_fgs_service_accept(byte_array_t *buffer, const fgs_service_accept_msg_t *msg)

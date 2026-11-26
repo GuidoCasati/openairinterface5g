@@ -6,7 +6,8 @@
 #define FGS_service_reject_H
 
 #include <stdint.h>
-#include "fgmm_lib.h"
+#include "fgs_common_ies.h"
+#include "fgmm_ies.h"
 
 typedef struct {
   // 5GMM cause (Mandatory)

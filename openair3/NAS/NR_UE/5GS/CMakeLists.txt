@@ -11,7 +11,7 @@ if(ENABLE_TESTS)
   target_compile_definitions(fgs_5gsm_lib PRIVATE ENABLE_TESTS)
   add_subdirectory(tests)
 endif()
-add_library(fgs_lib fgs_nas_lib.c)
+add_library(fgs_lib fgs_nas_lib.c fgs_common_ies.c)
 
 target_link_libraries(fgs_lib PUBLIC
     fgs_5gmm_lib
@@ -22,7 +22,7 @@ target_link_libraries(fgs_lib PUBLIC
     ds
 )
 
-target_include_directories(fgs_lib PUBLIC . 5GMM/MSG 5GMM/IES)
+target_include_directories(fgs_lib PUBLIC . 5GMM 5GMM/MSG 5GMM/IES 5GSM 5GSM/MSG)
 
 if(ENABLE_TESTS)
   target_compile_definitions(fgs_lib PRIVATE ENABLE_TESTS)

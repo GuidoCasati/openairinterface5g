@@ -7,8 +7,9 @@
 
 #include <stdint.h>
 #include "fgs_nas_utils.h"
+#include "fgs_common_ies.h"
 #include "common/utils/ds/byte_array.h"
-#include "fgmm_lib.h"
+#include "fgmm_ies.h"
 
 typedef struct {
   uint8_t pdu_session_id;

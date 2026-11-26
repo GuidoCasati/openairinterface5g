@@ -2,7 +2,13 @@
  * SPDX-License-Identifier: LicenseRef-CSSL-1.0
  */
 
-#include "fgsm_lib.h"
+/*
+ * 5GS session management (5GSM) information elements (9.11.4 of 3GPP TS 24.501)
+ * that are shared across 5GSM messages. Structures, macros, and encode/decode
+ * helpers intended for use within the 5GSM encode/decode library only.
+ */
+
+#include "fgsm_ies.h"
 #include "PacketFilter.h"
 #include "common/utils/LOG/log.h"
 #include "fgs_nas_utils.h"

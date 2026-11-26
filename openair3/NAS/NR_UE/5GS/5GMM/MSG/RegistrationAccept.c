@@ -16,7 +16,7 @@
 #include "common/utils/eq_check.h"
 #include "common/utils/utils.h"
 #include "ds/byte_array.h"
-#include "fgmm_lib.h"
+#include "fgmm_ies.h"
 
 #define FGS_REGISTRATION_RESULT_LEN 2
 #define REGISTRATION_ACCEPT_MIN_LEN FGS_REGISTRATION_RESULT_LEN // (5GS registration result) 2 octets

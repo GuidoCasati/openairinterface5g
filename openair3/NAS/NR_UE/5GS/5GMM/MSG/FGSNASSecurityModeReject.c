@@ -6,7 +6,7 @@
 #include "FGSNASSecurityModeReject.h"
 #include "common/utils/ds/byte_array.h"
 #include "common/utils/eq_check.h"
-#include "fgmm_lib.h"
+#include "fgmm_ies.h"
 
 int encode_fgs_security_mode_reject(byte_array_t *buffer, const fgs_security_mode_reject_msg *msg)
 {

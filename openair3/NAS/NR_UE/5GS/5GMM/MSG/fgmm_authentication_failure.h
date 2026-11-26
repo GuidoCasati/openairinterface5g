@@ -6,7 +6,7 @@
 #define FGMM_AUTH_FAILURE_H
 
 #include <stdint.h>
-#include "fgmm_lib.h"
+#include "fgmm_ies.h"
 #include "common/utils/ds/byte_array.h"
 
 typedef struct {

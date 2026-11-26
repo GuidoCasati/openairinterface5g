@@ -18,6 +18,9 @@
 #include "fgmm_authentication_reject.h"
 #include "fgmm_configuration_update_command.h"
 #include "nr_nas_msg.h"
+#include "fgs_nas_lib.h"
+#include "fgs_common_ies.h"
+#include "fgmm_ies.h"
 
 configmodule_interface_t *uniqCfg = NULL;
 

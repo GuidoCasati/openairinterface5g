@@ -3,13 +3,13 @@
  */
 
 /*
- * This header file defines structures, macros,
- * and functions for the handling of common NAS 5GSM IEs.
- * This library is intended for use within the 5GSM encode/decode library only.
+ * 5GS session management (5GSM) information elements (9.11.4 of 3GPP TS 24.501)
+ * that are shared across 5GSM messages. Structures, macros, and encode/decode
+ * helpers intended for use within the 5GSM encode/decode library only.
  */
 
-#ifndef FGSM_LIB_H
-#define FGSM_LIB_H
+#ifndef FGSM_IES_H
+#define FGSM_IES_H
 
 #include <stdint.h>
 #include <stdbool.h>
@@ -95,4 +95,4 @@ qos_rule_t decode_qos_rule(uint8_t *buf);
  */
 uint16_t get_len_qos_rule(qos_rule_t *rule);
 
-#endif /* FGSM_LIB_H */
+#endif /* FGSM_IES_H */

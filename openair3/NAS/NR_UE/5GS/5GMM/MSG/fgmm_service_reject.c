@@ -9,7 +9,7 @@
 #include "common/utils/ds/byte_array.h"
 #include "common/utils/utils.h"
 #include "common/utils/eq_check.h"
-#include "fgmm_lib.h"
+#include "fgmm_ies.h"
 
 #define SERVICE_REJECT_MIN_LEN 1 // 1 octet
 

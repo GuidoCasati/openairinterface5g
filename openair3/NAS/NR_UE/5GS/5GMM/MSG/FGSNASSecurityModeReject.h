@@ -6,7 +6,7 @@
 #define FGS_NAS_security_mode_reject_H_
 
 #include <stdint.h>
-#include "fgmm_lib.h"
+#include "fgmm_ies.h"
 
 /*
  * Message name: security mode reject
