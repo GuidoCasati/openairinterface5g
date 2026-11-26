@@ -12,6 +12,7 @@
 #include "PacketFilter.h"
 #include "common/utils/LOG/log.h"
 #include "fgs_nas_utils.h"
+#include "openair3/UTILS/conversions.h"
 
 /**
  * @brief Returns the size of the single QoS rule IE
@@ -31,7 +32,7 @@ qos_rule_t decode_qos_rule(uint8_t *buf)
   // octet 4
   qos_rule.id = *buf++;
   // octet 5 - 6
-  GET_SHORT(buf, qos_rule.length);
+  BUFFER_TO_INT16(buf, qos_rule.length);
   buf += sizeof(qos_rule.length);
   uint8_t *rule_end = buf + qos_rule.length;
 

@@ -9,6 +9,7 @@
 #include "common/utils/LOG/log.h"
 #include "common/utils/utils.h"
 #include "fgs_nas_utils.h"
+#include "openair3/UTILS/conversions.h"
 
 /**
  * @brief PDU session modification command (8.3.9 of 3GPP TS 24.501)
@@ -35,10 +36,10 @@ int decode_pdu_session_modification_command(pdu_session_modification_command_msg
       case IEI_MOD_SESSION_AMBR:
         psmc_msg->sess_ambr.length = *curPtr++;
         psmc_msg->sess_ambr.unit_dl = *curPtr++;
-        GET_SHORT(curPtr, psmc_msg->sess_ambr.sess_dl);
+        BUFFER_TO_INT16(curPtr, psmc_msg->sess_ambr.sess_dl);
         curPtr += sizeof(psmc_msg->sess_ambr.sess_dl);
         psmc_msg->sess_ambr.unit_ul = *curPtr++;
-        GET_SHORT(curPtr, psmc_msg->sess_ambr.sess_ul);
+        BUFFER_TO_INT16(curPtr, psmc_msg->sess_ambr.sess_ul);
         curPtr += sizeof(psmc_msg->sess_ambr.sess_ul);
         psmc_msg->sess_ambr_present = true;
         LOG_I(NAS,
@@ -60,7 +61,7 @@ int decode_pdu_session_modification_command(pdu_session_modification_command_msg
       case IEI_MOD_AUTH_QOS_RULES: {
         auth_qos_rule_t *qos_rules = &psmc_msg->qos_rules;
         // Length of the rule IEs (2 octets)
-        GET_SHORT(curPtr, qos_rules->length);
+        BUFFER_TO_INT16(curPtr, qos_rules->length);
         curPtr += sizeof(qos_rules->length);
 
         /* Decode rule IEs as long as the total length of all IEs is not reached */
@@ -91,20 +92,20 @@ int decode_pdu_session_modification_command(pdu_session_modification_command_msg
 
       case IEI_MOD_MAPPED_EPS: {
         uint16_t mapped_eps_length = 0;
-        GET_SHORT(curPtr, mapped_eps_length);
+        BUFFER_TO_INT16(curPtr, mapped_eps_length);
         curPtr += (mapped_eps_length + sizeof(mapped_eps_length));
         break;
       }
 
       case IEI_MOD_AUTH_QOS_DESC: {
-        GET_SHORT(curPtr, psmc_msg->qos_fd_ie.length);
+        BUFFER_TO_INT16(curPtr, psmc_msg->qos_fd_ie.length);
         curPtr += (psmc_msg->qos_fd_ie.length + sizeof(psmc_msg->qos_fd_ie.length));
         psmc_msg->qos_fd_present = true;
         break;
       }
 
       case IEI_MOD_EXT_CONF_OPT: {
-        GET_SHORT(curPtr, psmc_msg->ext_pp_ie.length);
+        BUFFER_TO_INT16(curPtr, psmc_msg->ext_pp_ie.length);
         curPtr += (psmc_msg->ext_pp_ie.length + sizeof(psmc_msg->ext_pp_ie.length));
         psmc_msg->ext_pp_present = true;
         break;

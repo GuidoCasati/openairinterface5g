@@ -9,6 +9,7 @@
 #include "common/utils/LOG/log.h"
 #include "common/utils/utils.h" // text_info_t, TO_ENUM, TO_TEXT
 #include "fgs_nas_utils.h"
+#include "openair3/UTILS/conversions.h"
 
 /**
  * @brief PDU session establishment accept (8.3.2 of 3GPP TS 24.501)
@@ -26,7 +27,7 @@ int decode_pdu_session_establishment_accept_msg(pdu_session_establishment_accept
   // Authorized QoS Rules
   auth_qos_rule_t *qos_rules = &psea_msg->qos_rules;
   // Length of the rule IEs (2 octets)
-  GET_SHORT(curPtr, qos_rules->length);
+  BUFFER_TO_INT16(curPtr, qos_rules->length);
   curPtr += sizeof(qos_rules->length);
   /* Decode rule IEs as long as the total length
     of all IEs (qos_rules->length) is not reached */
@@ -108,26 +109,26 @@ int decode_pdu_session_establishment_accept_msg(pdu_session_establishment_accept
 
       case IEI_MAPPED_EPS: {
         uint16_t mapped_eps_length = 0;
-        GET_SHORT(curPtr, mapped_eps_length);
+        BUFFER_TO_INT16(curPtr, mapped_eps_length);
         curPtr += mapped_eps_length;
         break;
       }
 
       case IEI_EAP_MSG: {
         uint16_t eap_length = 0;
-        GET_SHORT(curPtr, eap_length);
+        BUFFER_TO_INT16(curPtr, eap_length);
         curPtr += (eap_length + sizeof(eap_length));
         break;
       }
 
       case IEI_AUTH_QOS_DESC: {
-        GET_SHORT(curPtr, psea_msg->qos_fd_ie.length);
+        BUFFER_TO_INT16(curPtr, psea_msg->qos_fd_ie.length);
         curPtr += (psea_msg->qos_fd_ie.length + sizeof(psea_msg->qos_fd_ie.length));
         break;
       }
 
       case IEI_EXT_CONF_OPT: {
-        GET_SHORT(curPtr, psea_msg->ext_pp_ie.length);
+        BUFFER_TO_INT16(curPtr, psea_msg->ext_pp_ie.length);
         curPtr += (psea_msg->ext_pp_ie.length + sizeof(psea_msg->ext_pp_ie.length));
         break;
       }

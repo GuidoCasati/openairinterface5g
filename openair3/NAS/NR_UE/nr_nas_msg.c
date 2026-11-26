@@ -1963,7 +1963,7 @@ static void handle_pdu_session_accept(nr_ue_nas_t *nas, uint8_t *pdu_buffer, uin
   size++;
   // Payload container length
   uint16_t iei_len = 0;
-  GET_SHORT(pdu_buffer + size, iei_len);
+  BUFFER_TO_INT16(pdu_buffer + size, iei_len);
   size += sizeof(iei_len);
   // decode plain 5GSM message header
   fgsm_msg_header_t sm_header = {0};
@@ -2149,7 +2149,7 @@ static void handle_pdu_session_modification_command(nr_ue_nas_t *nas, uint8_t *p
   size++;
   // Payload container length
   uint16_t iei_len = 0;
-  GET_SHORT(pdu_buffer + size, iei_len);
+  BUFFER_TO_INT16(pdu_buffer + size, iei_len);
   size += sizeof(iei_len);
   // decode plain 5GSM message header
   fgsm_msg_header_t sm_header = {0};

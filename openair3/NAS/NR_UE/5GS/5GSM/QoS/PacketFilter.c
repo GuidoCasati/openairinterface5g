@@ -4,7 +4,6 @@
 
 #include "PacketFilter.h"
 #include "common/utils/LOG/log.h"
-#include "fgs_nas_utils.h"
 #include "openair3/UTILS/conversions.h"
 #include <string.h>
 #include <arpa/inet.h>
@@ -113,7 +112,7 @@ int decode_packet_filter_contents(uint8_t *buf, uint8_t length, packet_filter_de
           LOG_E(NAS, "Packet filter: Single port component truncated\n");
           return -1;
         }
-        GET_SHORT(buf, comp->value.single_port);
+        BUFFER_TO_INT16(buf, comp->value.single_port);
         buf += 2;
         LOG_D(NAS,
               "Packet Filter %d direction %s component: %s port %d\n",
@@ -129,9 +128,9 @@ int decode_packet_filter_contents(uint8_t *buf, uint8_t length, packet_filter_de
           LOG_E(NAS, "Packet filter: Port range component truncated\n");
           return -1;
         }
-        GET_SHORT(buf, comp->value.port_range.port_low);
+        BUFFER_TO_INT16(buf, comp->value.port_range.port_low);
         buf += 2;
-        GET_SHORT(buf, comp->value.port_range.port_high);
+        BUFFER_TO_INT16(buf, comp->value.port_range.port_high);
         buf += 2;
         LOG_D(NAS,
               "Packet Filter %d direction %s component: %s port range %d-%d\n",
@@ -200,7 +199,7 @@ int decode_packet_filter_contents(uint8_t *buf, uint8_t length, packet_filter_de
           LOG_E(NAS, "Packet filter: VLAN ID component truncated\n");
           return -1;
         }
-        GET_SHORT(buf, comp->value.vlan_id);
+        BUFFER_TO_INT16(buf, comp->value.vlan_id);
         buf += 2;
         comp->value.vlan_id &= 0x0FFF; // 12 bits
         LOG_D(NAS,
