@@ -1,13 +1,11 @@
 # SPDX-License-Identifier: LicenseRef-CSSL-1.0
 
-add_library(fgs_5gsm_lib OBJECT
-  ../fgsm_ies.c
+add_library(fgsm_msg_lib OBJECT
   PduSessionEstablishRequest.c
   PduSessionEstablishmentAccept.c
   PduSessionModificationCommand.c
   PduSessionModificationComplete.c
 )
 
-target_link_libraries(fgs_5gsm_lib PUBLIC log_headers packet_filter_lib)
-
-target_include_directories(fgs_5gsm_lib PUBLIC . .. ../../)
+target_link_libraries(fgsm_msg_lib PUBLIC nas_utils log_headers fgsm_ies_lib)
+target_include_directories(fgsm_msg_lib PUBLIC .)
