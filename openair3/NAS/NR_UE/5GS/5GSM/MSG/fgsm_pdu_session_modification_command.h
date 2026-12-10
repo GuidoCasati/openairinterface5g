@@ -29,7 +29,7 @@ typedef enum { FOREACH_MOD_IEI(TO_ENUM) } pduSessionModification_IEI_t;
 /* PDU Session Modification Command message - TS 24.501 Table 8.3.9.1.1 */
 typedef struct fgsm_pdu_session_modification_command_msg {
   // 5GSM cause (O)
-  uint8_t cause;
+  fgsm_cause_t cause;
   bool cause_present;
   // Session-AMBR (O)
   session_ambr_t sess_ambr;

@@ -2281,7 +2281,10 @@ static void handle_pdu_session_modification_command(nr_ue_nas_t *nas, uint8_t *p
   }
 
   if (msg.cause_present) {
-    LOG_I(NAS, "PDU session %d: 5GSM cause: 0x%02x\n", sm_header.pdu_session_id, msg.cause);
+    LOG_I(NAS,
+          "PDU session %d: 5GSM cause: %s\n",
+          sm_header.pdu_session_id,
+          print_info(msg.cause, fgsm_cause_s, sizeofArray(fgsm_cause_s)));
   }
 
   // Send PDU Session Modification Complete response

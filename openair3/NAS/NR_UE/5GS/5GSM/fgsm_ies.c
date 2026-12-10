@@ -14,6 +14,34 @@
 #include "fgs_nas_utils.h"
 #include "openair3/UTILS/conversions.h"
 
+#define FGSM_CAUSE_LENGTH 1
+
+/** @brief Encode 5GSM cause IE (TS 24.501 clause 9.11.4.2). */
+int encode_fgsm_cause(byte_array_t *buffer, const fgsm_cause_t *cause)
+{
+  uint32_t encoded = 0;
+
+  if (buffer->len < FGSM_CAUSE_LENGTH)
+    return -1;
+
+  buffer->buf[encoded++] = *cause;
+
+  return encoded;
+}
+
+/** @brief Decode 5GSM cause IE (TS 24.501 clause 9.11.4.2). */
+int decode_fgsm_cause(fgsm_cause_t *cause, const byte_array_t *buffer)
+{
+  int decoded = 0;
+
+  if (buffer->len < FGSM_CAUSE_LENGTH)
+    return -1;
+
+  *cause = buffer->buf[decoded++];
+
+  return decoded;
+}
+
 /**
  * @brief Returns the size of the single QoS rule IE
  */

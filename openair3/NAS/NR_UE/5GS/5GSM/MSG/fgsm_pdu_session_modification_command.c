@@ -27,11 +27,17 @@ int decode_fgsm_pdu_session_modification_command(fgsm_pdu_session_modification_c
     LOG_T(NAS, "PDU SESSION MODIFICATION COMMAND - Received IEI 0x%02x\n", psmc_iei);
 
     switch (psmc_iei) {
-      case IEI_MOD_5GSM_CAUSE:
-        psmc_msg->cause = *curPtr++;
+      case IEI_MOD_5GSM_CAUSE: {
+        size_t remaining = msg_length - (curPtr - buffer);
+        byte_array_t ba = {.buf = curPtr, .len = remaining};
+        int decoded = decode_fgsm_cause(&psmc_msg->cause, &ba);
+        if (decoded < 0)
+          return -1;
+        curPtr += decoded;
         psmc_msg->cause_present = true;
         LOG_I(NAS, "Received PDU Session Modification Command, 5GSM cause: 0x%02x\n", psmc_msg->cause);
         break;
+      }
 
       case IEI_MOD_SESSION_AMBR:
         psmc_msg->sess_ambr.length = *curPtr++;

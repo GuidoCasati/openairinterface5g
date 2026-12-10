@@ -21,6 +21,7 @@
 #include "fgs_nas_lib.h"
 #include "fgs_common_ies.h"
 #include "fgmm_ies.h"
+#include "fgsm_pdu_session_modification_command.h"
 
 configmodule_interface_t *uniqCfg = NULL;
 
@@ -687,6 +688,20 @@ static void test_configuration_update_command(void)
   free_fgmm_configuration_update_command(&orig);
 }
 
+/** @brief PDU Session Modification Command with optional 5GSM cause (Table 8.3.9.1.1) */
+static void test_pdu_session_modification_command(void)
+{
+  const fgsm_cause_t cause = FGSM_CAUSE_Insufficient_resources;
+  uint8_t buf[2] = {IEI_MOD_5GSM_CAUSE, 0};
+  byte_array_t cause_ba = {.buf = &buf[1], .len = 1};
+  AssertFatal(encode_fgsm_cause(&cause_ba, &cause) == 1, "encode_fgsm_cause() failed\n");
+
+  fgsm_pdu_session_modification_command_msg_t msg = {0};
+  AssertFatal(decode_fgsm_pdu_session_modification_command(&msg, buf, sizeof(buf)) == 2,
+              "decode_fgsm_pdu_session_modification_command() failed\n");
+  AssertFatal(msg.cause_present && msg.cause == cause, "PDU Session Modification Command: 5GSM cause mismatch\n");
+}
+
 int main()
 {
   // Initialize logging system
@@ -704,5 +719,6 @@ int main()
   test_security_mode_reject();
   test_msg_headers();
   test_configuration_update_command();
+  test_pdu_session_modification_command();
   return 0;
 }
