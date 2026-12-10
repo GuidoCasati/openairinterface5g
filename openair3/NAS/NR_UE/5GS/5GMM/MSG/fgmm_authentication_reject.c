@@ -44,7 +44,7 @@ int decode_fgmm_auth_reject(fgmm_auth_reject_msg_t *msg, const byte_array_t *buf
   return -1;
 }
 
-bool eq_auth_reject(fgmm_auth_reject_msg_t *a, fgmm_auth_reject_msg_t *b)
+bool eq_fgmm_auth_reject(fgmm_auth_reject_msg_t *a, fgmm_auth_reject_msg_t *b)
 {
   _EQ_CHECK_LONG(a->eap_msg.len, b->eap_msg.len);
   if (a->eap_msg.len > 0) {

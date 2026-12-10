@@ -22,7 +22,7 @@
 #define REGISTRATION_ACCEPT_MIN_LEN FGS_REGISTRATION_RESULT_LEN // (5GS registration result) 2 octets
 
 /** @brief Decode 5GS registration result (9.11.3.6 3GPP TS 24.501) */
-static int decode_fgs_registration_result(registration_accept_msg *out, const byte_array_t buffer)
+static int decode_fgmm_registration_result(fgmm_registration_accept_msg_t *out, const byte_array_t buffer)
 {
   if (buffer.len < FGS_REGISTRATION_RESULT_LEN) {
     PRINT_ERROR("5GS registration result decoding failure: invalid buffer length\n");
@@ -33,7 +33,7 @@ static int decode_fgs_registration_result(registration_accept_msg *out, const by
   return 2; // length 2 octets (no IEI)
 }
 
-static int encode_fgs_registration_result(byte_array_t buffer, const registration_accept_msg *out)
+static int encode_fgmm_registration_result(byte_array_t buffer, const fgmm_registration_accept_msg_t *out)
 {
   if (buffer.len < FGS_REGISTRATION_RESULT_LEN) {
     PRINT_ERROR("5GS registration result encoding failure: invalid buffer length\n");
@@ -147,7 +147,7 @@ static bool is_tlv_e_iei(uint8_t iei)
   }
 }
 
-int decode_registration_accept(registration_accept_msg *registration_accept, const byte_array_t buffer)
+int decode_fgmm_registration_accept(fgmm_registration_accept_msg_t *registration_accept, const byte_array_t buffer)
 {
   int dec = 0;
   byte_array_t ba = buffer; // local copy of buffer
@@ -158,14 +158,14 @@ int decode_registration_accept(registration_accept_msg *registration_accept, con
   }
 
   // 5GS registration result (Mandatory)
-  if ((dec = decode_fgs_registration_result(registration_accept, ba)) < 0)
+  if ((dec = decode_fgmm_registration_result(registration_accept, ba)) < 0)
     return -1;
   UPDATE_BYTE_ARRAY(ba, dec);
 
   // 5G-GUTI (Optional)
   if (ba.len > 0 && ba.buf[0] == IEI_5G_GUTI) {
     registration_accept->guti = calloc_or_fail(1, sizeof(*registration_accept->guti));
-    if ((dec = decode_5gs_mobile_identity(registration_accept->guti, IEI_5G_GUTI, ba.buf, ba.len)) < 0) {
+    if ((dec = decode_fgmm_mobile_identity(registration_accept->guti, IEI_5G_GUTI, ba.buf, ba.len)) < 0) {
       PRINT_ERROR("Failed to decode 5GS Mobile Identity in Registration Accept\n");
       return -1;
     }
@@ -221,15 +221,15 @@ int decode_registration_accept(registration_accept_msg *registration_accept, con
   return buffer.len;
 }
 
-int encode_registration_accept(const registration_accept_msg *registration_accept, uint8_t *buffer, uint32_t len)
+int encode_fgmm_registration_accept(const fgmm_registration_accept_msg_t *registration_accept, uint8_t *buffer, uint32_t len)
 {
   int encoded = 0;
 
   byte_array_t ba = {.buf = buffer, .len = len};
-  encoded += encode_fgs_registration_result(ba, registration_accept);
+  encoded += encode_fgmm_registration_result(ba, registration_accept);
 
   if (registration_accept->guti) {
-    int mi_enc = encode_5gs_mobile_identity(registration_accept->guti, IEI_5G_GUTI, buffer + encoded, len - encoded);
+    int mi_enc = encode_fgmm_mobile_identity(registration_accept->guti, IEI_5G_GUTI, buffer + encoded, len - encoded);
     if (mi_enc < 0)
       return mi_enc;
     encoded += mi_enc;
@@ -262,8 +262,7 @@ bool eq_snssai(const nr_nas_msg_snssai_t *a, const nr_nas_msg_snssai_t *b)
   return true;
 }
 
-
-bool eq_fgmm_registration_accept(const registration_accept_msg *a, const registration_accept_msg *b)
+bool eq_fgmm_registration_accept(const fgmm_registration_accept_msg_t *a, const fgmm_registration_accept_msg_t *b)
 {
   if (!a || !b) {
     PRINT_ERROR("Null pointer in registration_accept_msg_eq\n");
@@ -276,7 +275,7 @@ bool eq_fgmm_registration_accept(const registration_accept_msg *a, const registr
 
   // GUTI (optional)
   if (a->guti && b->guti) {
-    if (!eq_fgs_guti(&a->guti->guti, &b->guti->guti))
+    if (!eq_fgmm_guti(&a->guti->guti, &b->guti->guti))
       return false;
   } else if ((a->guti && !b->guti) || (!a->guti && b->guti)) {
     PRINT_ERROR("NAS Equality Check failure: One of the two GUTIs is NULL\n");
@@ -313,7 +312,7 @@ static void free_nssai(nr_nas_msg_snssai_t *msg)
   free(msg->sd);
 }
 
-void free_fgmm_registration_accept(registration_accept_msg *msg)
+void free_fgmm_registration_accept(fgmm_registration_accept_msg_t *msg)
 {
   free(msg->guti);
   for (int i = 0; i < NAS_MAX_NUMBER_SLICES; i++) {

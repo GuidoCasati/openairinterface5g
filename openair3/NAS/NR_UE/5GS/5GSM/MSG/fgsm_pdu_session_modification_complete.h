@@ -23,17 +23,17 @@
  * Direction: UE to network
  */
 
-typedef struct pdu_session_modification_complete_msg_tag {
+typedef struct fgsm_pdu_session_modification_complete_msg {
   /* Mandatory fields */
   uint8_t protocoldiscriminator;
   uint8_t pdusessionid;
   uint8_t pti;
   MessageType pdusessionmodificationcompletemsgtype;
   /* Optional fields */
-} pdu_session_modification_complete_msg;
+} fgsm_pdu_session_modification_complete_msg_t;
 
-int encode_pdu_session_modification_complete(pdu_session_modification_complete_msg *pdusessionmodificationcomplete,
-                                             uint8_t *buffer,
-                                             uint32_t len);
+int encode_fgsm_pdu_session_modification_complete(fgsm_pdu_session_modification_complete_msg_t *pdusessionmodificationcomplete,
+                                                  uint8_t *buffer,
+                                                  uint32_t len);
 
 #endif /* ! defined(FGSM_PDU_SESSION_MODIFICATION_COMPLETE_H_) */

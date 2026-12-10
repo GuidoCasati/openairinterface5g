@@ -23,7 +23,7 @@ int encode_fgmm_auth_failure(byte_array_t *buffer, const fgmm_auth_failure_t *ms
     return -1; // missing mandatory IE
   }
   // 5GMM cause (Mandatory)
-  int encoded = encode_fgs_nas_cause(buffer, &msg->cause);
+  int encoded = encode_fgmm_cause(buffer, &msg->cause);
   // Authentication failure parameter (see 8.2.4.2 3GPP TS 24.501)
   if (msg->cause == Synch_failure) {
     // Authentication failure parameter shall be present with cause Synch Failure
@@ -53,7 +53,7 @@ int decode_fgmm_auth_failure(fgmm_auth_failure_t *msg, const byte_array_t *buffe
   }
   byte_array_t ba = *buffer; // Local copy of buffer
   // 5GMM Cause (Mandatory)
-  uint32_t decoded = decode_fgs_nas_cause(&msg->cause, buffer);
+  uint32_t decoded = decode_fgmm_cause(&msg->cause, buffer);
   // Authentication Failure Parameters (Optional)
   if (msg->cause == Synch_failure) {
     uint8_t iei = buffer->buf[decoded++];

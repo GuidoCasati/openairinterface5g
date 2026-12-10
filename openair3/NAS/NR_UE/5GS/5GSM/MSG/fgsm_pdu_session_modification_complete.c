@@ -10,9 +10,9 @@
 #include <stdint.h>
 #include "TLVEncoder.h"
 
-int encode_pdu_session_modification_complete(pdu_session_modification_complete_msg *pdusessionmodificationcomplete,
-                                             uint8_t *buffer,
-                                             uint32_t len)
+int encode_fgsm_pdu_session_modification_complete(fgsm_pdu_session_modification_complete_msg_t *pdusessionmodificationcomplete,
+                                                  uint8_t *buffer,
+                                                  uint32_t len)
 {
   if (len < 4) {
     return -1;

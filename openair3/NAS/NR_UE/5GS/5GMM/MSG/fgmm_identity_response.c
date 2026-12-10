@@ -14,7 +14,7 @@ int encode_fgmm_identity_response(uint8_t *buffer, const fgmm_identity_response_
   int encoded = 0;
   int encode_result = 0;
 
-  if ((encode_result = encode_5gs_mobile_identity(&fgs_identity_reps->fgsmobileidentity, 0, buffer + encoded, len - encoded))
+  if ((encode_result = encode_fgmm_mobile_identity(&fgs_identity_reps->mobile_identity, 0, buffer + encoded, len - encoded))
       < 0) // Return in case of error
     return encode_result;
   else

@@ -10,14 +10,16 @@
 #include "TLVEncoder.h"
 #include <stdint.h>
 
-int decode_registration_complete(registration_complete_msg *registration_complete, const uint8_t *buffer, uint32_t len)
+int decode_fgmm_registration_complete(fgmm_registration_complete_msg_t *registration_complete, const uint8_t *buffer, uint32_t len)
 {
   uint32_t decoded = 0;
   int decoded_result = 0;
 
   /* Decoding mandatory fields */
-  if ((decoded_result =
-           decode_sor_transparent_container(registration_complete->sortransparentcontainer, 0, buffer + decoded, len - decoded))
+  if ((decoded_result = decode_fgmm_sor_transparent_container(registration_complete->sortransparentcontainer,
+                                                              0,
+                                                              buffer + decoded,
+                                                              len - decoded))
       < 0)
     return decoded_result;
   else
@@ -26,7 +28,7 @@ int decode_registration_complete(registration_complete_msg *registration_complet
   return decoded;
 }
 
-int encode_registration_complete(const registration_complete_msg *registration_complete, uint8_t *buffer, uint32_t len)
+int encode_fgmm_registration_complete(const fgmm_registration_complete_msg_t *registration_complete, uint8_t *buffer, uint32_t len)
 {
   int encoded = 0;
   int encode_result = 0;
@@ -34,8 +36,10 @@ int encode_registration_complete(const registration_complete_msg *registration_c
   if (!registration_complete->sortransparentcontainer)
     return encoded;
 
-  if ((encode_result =
-           encode_sor_transparent_container(registration_complete->sortransparentcontainer, 0, buffer + encoded, len - encoded))
+  if ((encode_result = encode_fgmm_sor_transparent_container(registration_complete->sortransparentcontainer,
+                                                             0,
+                                                             buffer + encoded,
+                                                             len - encoded))
       < 0) // Return in case of error
     return encode_result;
   else
@@ -46,10 +50,10 @@ int encode_registration_complete(const registration_complete_msg *registration_c
 
 //#define NAS_DEBUG 1
 
-int decode_sor_transparent_container(SORTransparentContainer *sortransparentcontainer,
-                                     uint8_t iei,
-                                     const uint8_t *buffer,
-                                     uint32_t len)
+int decode_fgmm_sor_transparent_container(fgmm_sor_transparent_container_t *sortransparentcontainer,
+                                          uint8_t iei,
+                                          const uint8_t *buffer,
+                                          uint32_t len)
 {
   int decoded = 0;
   int decode_result;
@@ -80,10 +84,10 @@ int decode_sor_transparent_container(SORTransparentContainer *sortransparentcont
   LOG_FUNC_RETURN(decoded);
 }
 
-int encode_sor_transparent_container(const SORTransparentContainer *sortransparentcontainer,
-                                     uint8_t iei,
-                                     uint8_t *buffer,
-                                     uint32_t len)
+int encode_fgmm_sor_transparent_container(const fgmm_sor_transparent_container_t *sortransparentcontainer,
+                                          uint8_t iei,
+                                          uint8_t *buffer,
+                                          uint32_t len)
 {
   uint8_t *lenPtr;
   uint32_t encoded = 0;
@@ -113,7 +117,7 @@ int encode_sor_transparent_container(const SORTransparentContainer *sortranspare
   return encoded;
 }
 
-void dump_sor_transparent_container_xml(SORTransparentContainer *sortransparentcontainer, uint8_t iei)
+void dump_sor_transparent_container_xml(fgmm_sor_transparent_container_t *sortransparentcontainer, uint8_t iei)
 {
   printf("<SOR Transparent Container>\n");
 

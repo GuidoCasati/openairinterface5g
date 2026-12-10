@@ -70,7 +70,7 @@ typedef struct dnn_s {
   uint8_t dnn_length; /* Length of DNN contents */
 } dnn_t; /* TS 24.501 9.11.2.1A */
 
-typedef struct pdu_session_establishment_accept_msg_s {
+typedef struct fgsm_pdu_session_establishment_accept_msg {
   // PDU Session Type (M)
   uint8_t pdu_type;
   // Selected SSC Mode (M)
@@ -87,8 +87,10 @@ typedef struct pdu_session_establishment_accept_msg_s {
   ext_pP_t ext_pp_ie;
   // QoS flow descriptions (O)
   qos_fd_t qos_fd_ie;
-} pdu_session_establishment_accept_msg_t; /* 24.501 Table 8.3.2.1.1 */
+} fgsm_pdu_session_establishment_accept_msg_t; /* 24.501 Table 8.3.2.1.1 */
 
-int decode_pdu_session_establishment_accept_msg(pdu_session_establishment_accept_msg_t *psea_msg, uint8_t *buffer, uint32_t msg_length);
+int decode_fgsm_pdu_session_establishment_accept(fgsm_pdu_session_establishment_accept_msg_t *psea_msg,
+                                                 uint8_t *buffer,
+                                                 uint32_t msg_length);
 
 #endif

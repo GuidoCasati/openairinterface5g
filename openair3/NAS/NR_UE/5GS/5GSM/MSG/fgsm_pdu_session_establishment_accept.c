@@ -15,7 +15,9 @@
  * @brief PDU session establishment accept (8.3.2 of 3GPP TS 24.501)
  *        network to UE
  */
-int decode_pdu_session_establishment_accept_msg(pdu_session_establishment_accept_msg_t *psea_msg, uint8_t *buffer, uint32_t msg_length)
+int decode_fgsm_pdu_session_establishment_accept(fgsm_pdu_session_establishment_accept_msg_t *psea_msg,
+                                                 uint8_t *buffer,
+                                                 uint32_t msg_length)
 {
   uint8_t *curPtr = buffer;
 

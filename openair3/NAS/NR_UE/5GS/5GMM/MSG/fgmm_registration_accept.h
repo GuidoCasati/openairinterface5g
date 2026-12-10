@@ -23,7 +23,7 @@ typedef enum {
   FGS_REGISTRATION_RESULT_3GPP = 1,
   FGS_REGISTRATION_RESULT_NON_3GPP = 2,
   FGS_REGISTRATION_RESULT_3GPP_AND_NON_3GPP = 3
-} fgs_registration_result_t;
+} fgmm_registration_result_t;
 
 #define NAS_MAX_NUMBER_SLICES 8
 
@@ -42,25 +42,25 @@ typedef struct {
  * Direction: network to UE
  */
 
-typedef struct registration_accept_msg_tag {
+typedef struct fgmm_registration_accept_msg {
   // 5GS registration result (Mandatory)
-  fgs_registration_result_t result;
+  fgmm_registration_result_t result;
   bool sms_allowed;
   // 5G-GUTI (Optional)
-  FGSMobileIdentity *guti;
+  fgmm_mobile_identity_t *guti;
   // Allowed NSSAI (Optional)
   nr_nas_msg_snssai_t nas_allowed_nssai[NAS_MAX_NUMBER_SLICES];
   uint8_t num_allowed_slices;
   // Configured NSSAI (Optional)
   nr_nas_msg_snssai_t config_nssai[NAS_MAX_NUMBER_SLICES];
   uint8_t num_configured_slices;
-} registration_accept_msg;
+} fgmm_registration_accept_msg_t;
 
-int decode_registration_accept(registration_accept_msg *registrationaccept, const byte_array_t buffer);
+int decode_fgmm_registration_accept(fgmm_registration_accept_msg_t *registrationaccept, const byte_array_t buffer);
 
-int encode_registration_accept(const registration_accept_msg *registrationaccept, uint8_t *buffer, uint32_t len);
+int encode_fgmm_registration_accept(const fgmm_registration_accept_msg_t *registrationaccept, uint8_t *buffer, uint32_t len);
 
-bool eq_fgmm_registration_accept(const registration_accept_msg *a, const registration_accept_msg *b);
-void free_fgmm_registration_accept(registration_accept_msg *msg);
+bool eq_fgmm_registration_accept(const fgmm_registration_accept_msg_t *a, const fgmm_registration_accept_msg_t *b);
+void free_fgmm_registration_accept(fgmm_registration_accept_msg_t *msg);
 
 #endif /* ! defined(FGMM_REGISTRATION_ACCEPT_H_) */

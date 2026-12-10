@@ -12,9 +12,9 @@
 
 typedef struct {
   // NAS key set identifier (Mandatory)
-  FGSNasKeySetIdentifier ngKSI;
+  fgmm_nas_key_set_identifier_t ngKSI;
   // ABBA (Mandatory)
   int abba;
-} fgs_authentication_request_t;
+} fgmm_authentication_request_t;
 
 #endif /* ! defined(FGS_AUTHENTICATION_REQUEST_H_) */

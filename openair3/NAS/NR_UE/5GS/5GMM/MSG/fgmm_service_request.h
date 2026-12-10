@@ -27,20 +27,20 @@
 
 typedef struct {
   /* Mandatory fields */
-  FGSNasKeySetIdentifier naskeysetidentifier;
+  fgmm_nas_key_set_identifier_t naskeysetidentifier;
   ServiceType serviceType: 4;
-  Stmsi5GSMobileIdentity_t fiveg_s_tmsi;
+  fgmm_5g_s_tmsi_mobile_identity_t fiveg_s_tmsi;
   /* Optional fields */
   bool has_uplink_data_status;
   uint8_t uplink_data_status[MAX_NUM_PSI];
   bool has_pdu_session_status;
   uint8_t pdu_session_status[MAX_NUM_PSI];
-  FGCNasMessageContainer *fgsnasmessagecontainer;
-} fgs_service_request_msg_t;
+  fgmm_nas_message_container_t *nas_message_container;
+} fgmm_service_request_msg_t;
 
-int encode_fgs_service_request(uint8_t *buffer, const fgs_service_request_msg_t *servicerequest, uint32_t len);
-int decode_fgs_service_request(fgs_service_request_msg_t *sr, const uint8_t *buffer, uint32_t len);
-void free_fgs_service_request(fgs_service_request_msg_t *msg);
-bool eq_fgs_service_request(const fgs_service_request_msg_t *a, const fgs_service_request_msg_t *b);
+int encode_fgmm_service_request(uint8_t *buffer, const fgmm_service_request_msg_t *servicerequest, uint32_t len);
+int decode_fgmm_service_request(fgmm_service_request_msg_t *sr, const uint8_t *buffer, uint32_t len);
+void free_fgmm_service_request(fgmm_service_request_msg_t *msg);
+bool eq_fgmm_service_request(const fgmm_service_request_msg_t *a, const fgmm_service_request_msg_t *b);
 
 #endif /* ! defined(FGMM_SERVICE_REQUEST_H_) */

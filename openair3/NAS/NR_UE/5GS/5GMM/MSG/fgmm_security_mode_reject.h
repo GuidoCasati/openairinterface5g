@@ -20,11 +20,11 @@
 
 typedef struct {
   // 5GMM cause (Mandatory)
-  cause_id_t cause;
-} fgs_security_mode_reject_msg;
+  fgmm_cause_t cause;
+} fgmm_security_mode_reject_msg_t;
 
-int encode_fgs_security_mode_reject(byte_array_t *buffer, const fgs_security_mode_reject_msg *msg);
-int decode_fgs_security_mode_reject(fgs_security_mode_reject_msg *msg, const byte_array_t *buffer);
-bool eq_sec_mode_reject(const fgs_security_mode_reject_msg *a, const fgs_security_mode_reject_msg *b);
+int encode_fgmm_security_mode_reject(byte_array_t *buffer, const fgmm_security_mode_reject_msg_t *msg);
+int decode_fgmm_security_mode_reject(fgmm_security_mode_reject_msg_t *msg, const byte_array_t *buffer);
+bool eq_fgmm_security_mode_reject(const fgmm_security_mode_reject_msg_t *a, const fgmm_security_mode_reject_msg_t *b);
 
 #endif /* ! defined(FGMM_SECURITY_MODE_REJECT_H_) */

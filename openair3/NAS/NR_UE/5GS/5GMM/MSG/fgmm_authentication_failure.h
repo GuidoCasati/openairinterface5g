@@ -11,7 +11,7 @@
 
 typedef struct {
   // 5GMM cause (Mandatory)
-  cause_id_t cause;
+  fgmm_cause_t cause;
   // Authentication failure parameter (Optional)
   byte_array_t authentication_failure_param;
 } fgmm_auth_failure_t;

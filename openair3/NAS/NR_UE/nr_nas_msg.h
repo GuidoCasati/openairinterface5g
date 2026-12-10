@@ -64,7 +64,7 @@ typedef struct {
   uicc_t *uicc;
   ue_sa_security_key_t security;
   stream_security_container_t *security_container;
-  Guti5GSMobileIdentity_t *guti;
+  fgmm_guti_mobile_identity_t *guti;
   bool termination_procedure;
   /// the termination procedure of this UE completed (counted once in the process)
   bool terminated;

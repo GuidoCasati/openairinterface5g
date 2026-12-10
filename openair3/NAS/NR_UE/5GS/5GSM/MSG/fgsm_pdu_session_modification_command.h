@@ -27,7 +27,7 @@ static const text_info_t mod_iei_text_desc[] = {FOREACH_MOD_IEI(TO_TEXT)};
 typedef enum { FOREACH_MOD_IEI(TO_ENUM) } pduSessionModification_IEI_t;
 
 /* PDU Session Modification Command message - TS 24.501 Table 8.3.9.1.1 */
-typedef struct pdu_session_modification_command_msg_s {
+typedef struct fgsm_pdu_session_modification_command_msg {
   // 5GSM cause (O)
   uint8_t cause;
   bool cause_present;
@@ -43,10 +43,10 @@ typedef struct pdu_session_modification_command_msg_s {
   // Extended Protocol Configuration Options (O)
   ext_pP_t ext_pp_ie;
   bool ext_pp_present;
-} pdu_session_modification_command_msg_t;
+} fgsm_pdu_session_modification_command_msg_t;
 
-int decode_pdu_session_modification_command(pdu_session_modification_command_msg_t *psmc_msg,
-                                            uint8_t *buffer,
-                                            uint32_t msg_length);
+int decode_fgsm_pdu_session_modification_command(fgsm_pdu_session_modification_command_msg_t *psmc_msg,
+                                                 uint8_t *buffer,
+                                                 uint32_t msg_length);
 
 #endif /* FGSM_PDU_SESSION_MODIFICATION_COMMAND_H_ */

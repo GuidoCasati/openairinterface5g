@@ -39,8 +39,8 @@ int decode_fgmm_configuration_update_command(fgmm_configuration_update_command_t
         break;
 
       case IEI_5G_GUTI: {
-        FGSMobileIdentity mi = {0};
-        const int decoded = decode_5gs_mobile_identity(&mi, IEI_5G_GUTI, ba.buf, ba.len);
+        fgmm_mobile_identity_t mi = {0};
+        const int decoded = decode_fgmm_mobile_identity(&mi, IEI_5G_GUTI, ba.buf, ba.len);
         if (decoded < 0) {
           PRINT_ERROR("Configuration Update Command: syntactically incorrect 5G-GUTI treated as not present\n");
           return buffer->len - ba.len;
@@ -69,7 +69,7 @@ int encode_fgmm_configuration_update_command(byte_array_t *buffer, const fgmm_co
                              | (msg->registration_requested ? CONFIGURATION_UPDATE_RED : 0);
   }
   if (msg->guti) {
-    int enc = encode_5gs_mobile_identity(msg->guti, IEI_5G_GUTI, buffer->buf + encoded, buffer->len - encoded);
+    int enc = encode_fgmm_mobile_identity(msg->guti, IEI_5G_GUTI, buffer->buf + encoded, buffer->len - encoded);
     if (enc < 0)
       return -1;
     encoded += enc;
@@ -86,7 +86,7 @@ bool eq_fgmm_configuration_update_command(const fgmm_configuration_update_comman
     PRINT_ERROR("NAS Equality Check failure: One of the two GUTIs is NULL\n");
     return false;
   }
-  if (a->guti && !eq_fgs_guti(&a->guti->guti, &b->guti->guti))
+  if (a->guti && !eq_fgmm_guti(&a->guti->guti, &b->guti->guti))
     return false;
   return true;
 }

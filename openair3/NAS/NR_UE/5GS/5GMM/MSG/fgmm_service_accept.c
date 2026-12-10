@@ -12,7 +12,7 @@
 #include "fgmm_ies.h"
 
 /** @brief Encode Service Accept (8.2.17 of 3GPP TS 24.501) */
-int encode_fgs_service_accept(byte_array_t *buffer, const fgs_service_accept_msg_t *msg)
+int encode_fgmm_service_accept(byte_array_t *buffer, const fgmm_service_accept_msg_t *msg)
 {
   if (buffer->len < 1)
     return -1; // No IEs present
@@ -61,7 +61,7 @@ int encode_fgs_service_accept(byte_array_t *buffer, const fgs_service_accept_msg
 }
 
 /** @brief Decode Service Accept (8.2.17 of 3GPP TS 24.501) */
-int decode_fgs_service_accept(fgs_service_accept_msg_t *msg, const byte_array_t *buffer)
+int decode_fgmm_service_accept(fgmm_service_accept_msg_t *msg, const byte_array_t *buffer)
 {
   if (buffer->len < 1)
     return -1; // nothing to decode
@@ -151,7 +151,7 @@ int decode_fgs_service_accept(fgs_service_accept_msg_t *msg, const byte_array_t 
 /**
  * @brief Equality check for Service Accept (enc/dec)
  */
-bool eq_service_accept(const fgs_service_accept_msg_t *a, const fgs_service_accept_msg_t *b)
+bool eq_fgmm_service_accept(const fgmm_service_accept_msg_t *a, const fgmm_service_accept_msg_t *b)
 {
   _EQ_CHECK_INT(a->has_psi_status, b->has_psi_status);
   if (a->has_psi_status && b->has_psi_status) {
@@ -181,7 +181,7 @@ bool eq_service_accept(const fgs_service_accept_msg_t *a, const fgs_service_acce
   return true;
 }
 
-void free_fgs_service_accept(fgs_service_accept_msg_t *msg)
+void free_fgmm_service_accept(fgmm_service_accept_msg_t *msg)
 {
   free(msg->t3448);
   free_byte_array(msg->eap_msg);

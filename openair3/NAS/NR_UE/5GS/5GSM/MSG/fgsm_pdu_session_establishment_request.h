@@ -20,7 +20,7 @@
  * session. See table 8.3.1.1.1. Significance: dual Direction: UE to network
  */
 
-typedef struct pdu_session_establishment_request_msg_tag {
+typedef struct fgsm_pdu_session_establishment_request_msg {
   /* Mandatory fields */
   uint8_t protocoldiscriminator;
   uint8_t pdusessionid;
@@ -29,8 +29,9 @@ typedef struct pdu_session_establishment_request_msg_tag {
   uint16_t maxdatarate;
   uint8_t pdusessiontype;
   /* Optional fields */
-} pdu_session_establishment_request_msg;
+} fgsm_pdu_session_establishment_request_msg_t;
 
-int encode_pdu_session_establishment_request(pdu_session_establishment_request_msg *pdusessionestablishrequest, uint8_t *buffer);
+int encode_fgsm_pdu_session_establishment_request(fgsm_pdu_session_establishment_request_msg_t *pdusessionestablishrequest,
+                                                  uint8_t *buffer);
 
 #endif /* ! defined(FGSM_PDU_SESSION_ESTABLISHMENT_REQUEST_H_) */

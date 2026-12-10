@@ -10,7 +10,8 @@
 #include <stdint.h>
 #include "TLVEncoder.h"
 
-int encode_pdu_session_establishment_request(pdu_session_establishment_request_msg *pdusessionestablishrequest, uint8_t *buffer)
+int encode_fgsm_pdu_session_establishment_request(fgsm_pdu_session_establishment_request_msg_t *pdusessionestablishrequest,
+                                                  uint8_t *buffer)
 {
   int encoded = 0;
 

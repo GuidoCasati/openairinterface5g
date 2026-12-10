@@ -15,9 +15,9 @@
  * @brief PDU session modification command (8.3.9 of 3GPP TS 24.501)
  *        network to UE
  */
-int decode_pdu_session_modification_command(pdu_session_modification_command_msg_t *psmc_msg,
-                                            uint8_t *buffer,
-                                            uint32_t msg_length)
+int decode_fgsm_pdu_session_modification_command(fgsm_pdu_session_modification_command_msg_t *psmc_msg,
+                                                 uint8_t *buffer,
+                                                 uint32_t msg_length)
 {
   uint8_t *curPtr = buffer;
 

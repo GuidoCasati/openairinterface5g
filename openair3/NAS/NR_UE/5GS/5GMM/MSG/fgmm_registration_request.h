@@ -15,7 +15,7 @@
 #ifndef FGMM_REGISTRATION_REQUEST_H_
 #define FGMM_REGISTRATION_REQUEST_H_
 
-typedef uint8_t FGSRegistrationType;
+typedef uint8_t fgmm_registration_type_t;
 
 // clang-format off
 /* 3GPP TS 24.501 Table 9.11.3.7.1: 5GS registration type IE */
@@ -26,9 +26,9 @@ typedef uint8_t FGSRegistrationType;
 #define REG_TYPE_RESERVED                  0b111
 // clang-format on
 
-int encode_5gs_registration_type(const FGSRegistrationType *fgsregistrationtype, bool follow_on_request);
+int encode_fgmm_registration_type(const fgmm_registration_type_t *fgsregistrationtype, bool follow_on_request);
 
-int decode_5gs_registration_type(FGSRegistrationType *fgsregistrationtype, uint8_t iei, uint8_t value);
+int decode_fgmm_registration_type(fgmm_registration_type_t *fgsregistrationtype, uint8_t iei, uint8_t value);
 
 typedef struct {
   uint8_t iei;
@@ -53,9 +53,9 @@ typedef struct {
   bool multiple_eUP;
   bool wusa;
   bool cag;
-} FGMMCapability;
+} fgmm_capability_t;
 
-int encode_5gmm_capability(uint8_t *buffer, const FGMMCapability *fgmmcapability, uint32_t len);
+int encode_fgmm_capability(uint8_t *buffer, const fgmm_capability_t *fgmmcapability, uint32_t len);
 
 typedef struct {
   uint8_t iei;
@@ -64,9 +64,9 @@ typedef struct {
   uint8_t fg_IA;
   uint8_t EEA;
   uint8_t EIA;
-} NrUESecurityCapability;
+} fgmm_ue_security_capability_t;
 
-int encode_nrue_security_capability(const NrUESecurityCapability *nruesecuritycapability, uint8_t iei, uint8_t *buffer);
+int encode_fgmm_ue_security_capability(const fgmm_ue_security_capability_t *nruesecuritycapability, uint8_t iei, uint8_t *buffer);
 
 // clang-format off
 # define REGISTRATION_REQUEST_NON_CURRENT_NATIVE_NAS_KEYSET_PRESENT           (1<<0)
@@ -125,20 +125,20 @@ typedef enum registration_request_iei_tag {
  * Direction: UE to network
  */
 
-typedef struct registration_request_msg_tag {
+typedef struct fgmm_registration_request_msg {
   /* Mandatory fields */
-  FGSRegistrationType fgsregistrationtype;
-  FGSNasKeySetIdentifier naskeysetidentifier;
-  FGSMobileIdentity fgsmobileidentity;
+  fgmm_registration_type_t fgsregistrationtype;
+  fgmm_nas_key_set_identifier_t naskeysetidentifier;
+  fgmm_mobile_identity_t mobile_identity;
   /* Optional fields */
-  FGCNasMessageContainer fgsnasmessagecontainer;
+  fgmm_nas_message_container_t nas_message_container;
   uint32_t presencemask;
-  FGMMCapability fgmmcapability;
-  NrUESecurityCapability nruesecuritycapability;
-} registration_request_msg;
+  fgmm_capability_t fgmmcapability;
+  fgmm_ue_security_capability_t nruesecuritycapability;
+} fgmm_registration_request_msg_t;
 
-int decode_registration_request(registration_request_msg *registrationrequest, const uint8_t *buffer, uint32_t len);
+int decode_fgmm_registration_request(fgmm_registration_request_msg_t *registrationrequest, const uint8_t *buffer, uint32_t len);
 
-int encode_registration_request(const registration_request_msg *registrationrequest, uint8_t *buffer, uint32_t len);
+int encode_fgmm_registration_request(const fgmm_registration_request_msg_t *registrationrequest, uint8_t *buffer, uint32_t len);
 
 #endif /* ! defined(FGMM_REGISTRATION_REQUEST_H_) */

@@ -10,7 +10,7 @@
 #include "MessageType.h"
 #include "SecurityHeaderType.h"
 
-typedef struct FGSDeregistrationType_tag {
+typedef struct fgmm_deregistration_type {
 #define NORMAL_DEREGISTRATION 0
 #define SWITCH_OFF 1
   uint8_t switchoff: 1;
@@ -21,7 +21,7 @@ typedef struct FGSDeregistrationType_tag {
 #define NON_TGPP_ACCESS 2
 #define TGPP_AND_NON_TGPP_ACCESS 3
   uint8_t access_type: 2;
-} FGSDeregistrationType;
+} fgmm_deregistration_type_t;
 
 /*
  * Message name: De-registration request (UE originating de-registration)
@@ -30,15 +30,15 @@ typedef struct FGSDeregistrationType_tag {
  * Direction: UE to network
  */
 
-typedef struct fgs_deregistration_request_ue_originating_msg_tag {
+typedef struct fgmm_deregistration_request_ue_originating_msg {
   /* Mandatory fields */
-  FGSDeregistrationType deregistrationtype;
-  FGSNasKeySetIdentifier naskeysetidentifier;
-  FGSMobileIdentity fgsmobileidentity;
-} fgs_deregistration_request_ue_originating_msg;
+  fgmm_deregistration_type_t deregistrationtype;
+  fgmm_nas_key_set_identifier_t naskeysetidentifier;
+  fgmm_mobile_identity_t mobile_identity;
+} fgmm_deregistration_request_ue_originating_msg_t;
 
-int encode_fgs_deregistration_request_ue_originating(const fgs_deregistration_request_ue_originating_msg *registrationrequest,
-                                                     uint8_t *buffer,
-                                                     uint32_t len);
+int encode_fgmm_deregistration_request_ue_originating(const fgmm_deregistration_request_ue_originating_msg_t *registrationrequest,
+                                                      uint8_t *buffer,
+                                                      uint32_t len);
 
 #endif /* ! defined(FGMM_REGISTRATION_REQUEST_H_) */

@@ -17,10 +17,11 @@
 
 #include "fgmm_authentication_response.h"
 
-static int encode_fgs_authentication_response_parameter(const FGSAuthenticationResponseParameter *authenticationresponseparameter,
-                                                        uint8_t iei,
-                                                        uint8_t *buffer,
-                                                        uint32_t len)
+static int encode_fgmm_authentication_response_parameter(
+    const fgmm_authentication_response_parameter_t *authenticationresponseparameter,
+    uint8_t iei,
+    uint8_t *buffer,
+    uint32_t len)
 {
   uint8_t *lenPtr;
   uint32_t encoded = 0;
@@ -45,17 +46,17 @@ static int encode_fgs_authentication_response_parameter(const FGSAuthenticationR
   return encoded;
 }
 
-int encode_fgs_authentication_response(const fgs_authentication_response_msg *authentication_response,
-                                       uint8_t *buffer,
-                                       uint32_t len)
+int encode_fgmm_authentication_response(const fgmm_authentication_response_msg_t *authentication_response,
+                                        uint8_t *buffer,
+                                        uint32_t len)
 {
   int encoded = 0;
   int encode_result = 0;
 
-  if ((encode_result = encode_fgs_authentication_response_parameter(&authentication_response->authenticationresponseparameter,
-                                                                   FGS_AUTHENTICATION_RESPONSE_PARAMETER_IEI,
-                                                                   buffer + encoded,
-                                                                   len - encoded))
+  if ((encode_result = encode_fgmm_authentication_response_parameter(&authentication_response->authenticationresponseparameter,
+                                                                     FGS_AUTHENTICATION_RESPONSE_PARAMETER_IEI,
+                                                                     buffer + encoded,
+                                                                     len - encoded))
       < 0) // Return in case of error
     return encode_result;
   else

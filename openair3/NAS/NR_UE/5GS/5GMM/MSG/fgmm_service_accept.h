@@ -34,11 +34,11 @@ typedef struct {
 
   // EAP Message (Optional)
   byte_array_t eap_msg;
-} fgs_service_accept_msg_t;
+} fgmm_service_accept_msg_t;
 
-int decode_fgs_service_accept(fgs_service_accept_msg_t *msg, const byte_array_t *buffer);
-int encode_fgs_service_accept(byte_array_t *buffer, const fgs_service_accept_msg_t *msg);
-void free_fgs_service_accept(fgs_service_accept_msg_t *msg);
-bool eq_service_accept(const fgs_service_accept_msg_t *a, const fgs_service_accept_msg_t *b);
+int decode_fgmm_service_accept(fgmm_service_accept_msg_t *msg, const byte_array_t *buffer);
+int encode_fgmm_service_accept(byte_array_t *buffer, const fgmm_service_accept_msg_t *msg);
+void free_fgmm_service_accept(fgmm_service_accept_msg_t *msg);
+bool eq_fgmm_service_accept(const fgmm_service_accept_msg_t *a, const fgmm_service_accept_msg_t *b);
 
 #endif /* FGS_SERVICE_ACCEPT_H */

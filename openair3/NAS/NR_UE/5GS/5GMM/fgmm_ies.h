@@ -37,7 +37,7 @@ typedef enum { REACTIVATION_SUCCESS = 0, REACTIVATION_FAILED } PSI_reactivation_
   IEI_DEF(IEI_PDU_SESSION_STATUS, 0x50)                   \
   IEI_DEF(IEI_T3446_VALUE, 0x5F)                          \
   IEI_DEF(IEI_T3448_VALUE, 0x6B)                          \
-  IEI_DEF(IEI_FGS_NAS_MESSAGE_CONTAINER, 0x71)            \
+  IEI_DEF(IEI_FGMM_NAS_MESSAGE_CONTAINER, 0x71)           \
   IEI_DEF(IEI_PDU_SESSION_REACT_RESULT_ERROR_CAUSE, 0x72) \
   IEI_DEF(IEI_CAG_INFO_LIST, 0x75)                        \
   IEI_DEF(IEI_EAPMSG, 0x78)
@@ -92,7 +92,7 @@ static const text_info_t sa_iei_s[] = {FOREACH_SA_IEI(TO_TEXT)};
   CAUSE_DEF(Message_not_compatible_with_the_protocol_state, 0x65)               \
   CAUSE_DEF(Protocol_error_unspecified, 0x67)
 
-typedef enum { FOREACH_CAUSE(TO_ENUM) } cause_id_t;
+typedef enum { FOREACH_CAUSE(TO_ENUM) } fgmm_cause_t;
 
 static const text_info_t fgmm_cause_s[] = {FOREACH_CAUSE(TO_TEXT)};
 
@@ -101,8 +101,8 @@ static const text_info_t cause_text_info[] = {FOREACH_CAUSE(TO_TEXT)};
 int encode_pdu_session_ie(byte_array_t *buffer, nas_service_IEI_t iei, const uint8_t *psi);
 int skip_pdu_session_ie(const uint8_t *buffer, size_t remaining);
 int decode_pdu_session_ie(uint8_t *psi, const byte_array_t *buffer, bool *present);
-int encode_fgs_nas_cause(byte_array_t *buffer, const cause_id_t *cause);
-int decode_fgs_nas_cause(cause_id_t *cause, const byte_array_t *buffer);
+int encode_fgmm_cause(byte_array_t *buffer, const fgmm_cause_t *cause);
+int decode_fgmm_cause(fgmm_cause_t *cause, const byte_array_t *buffer);
 
 /* 5GS mobile identity (TS 24.501 clause 9.11.3.4) */
 // 4x 1bit according to 9.11.3.4 5GS mobile identity (type 5G-S-TMSI)
@@ -111,7 +111,7 @@ int decode_fgs_nas_cause(cause_id_t *cause, const byte_array_t *buffer);
 typedef struct {
   uint8_t spare: 5;
   uint8_t typeofidentity: 3;
-} NoIdentity5GSMobileIdentity_t;
+} fgmm_no_identity_mobile_identity_t;
 
 typedef struct {
   uint8_t spare1: 1;
@@ -135,7 +135,7 @@ typedef struct {
   uint8_t protectionschemeId: 4;
   uint8_t homenetworkpki;
   char schemeoutput[128];
-} Suci5GSMobileIdentity_t;
+} fgmm_suci_mobile_identity_t;
 
 typedef struct {
   uint8_t spare: 4;
@@ -151,7 +151,7 @@ typedef struct {
   uint16_t amfsetid: 10;
   uint16_t amfpointer: 6;
   uint32_t tmsi;
-} Guti5GSMobileIdentity_t;
+} fgmm_guti_mobile_identity_t;
 
 typedef struct {
   uint8_t digit1: 4;
@@ -159,7 +159,7 @@ typedef struct {
   uint8_t typeofidentity: 3;
   uint8_t digitp1: 4;
   uint8_t digitp: 4;
-} Imei5GSMobileIdentity_t;
+} fgmm_imei_mobile_identity_t;
 
 typedef struct {
   uint8_t digittac01: 4;
@@ -181,7 +181,7 @@ typedef struct {
   uint8_t digitsv1: 4;
   uint8_t digitsv2: 4;
   uint8_t spare: 4;
-} Imeisv5GSMobileIdentity_t;
+} fgmm_imeisv_mobile_identity_t;
 
 typedef struct {
   uint8_t digit1: 4;
@@ -190,75 +190,81 @@ typedef struct {
   uint16_t amfsetid: 10;
   uint16_t amfpointer: 6;
   uint32_t tmsi;
-} Stmsi5GSMobileIdentity_t;
+} fgmm_5g_s_tmsi_mobile_identity_t;
 
 typedef struct {
   uint8_t spare: 5;
   uint8_t typeofidentity: 3;
   uint8_t macaddr;
-} Macaddr5GSMobileIdentity_t;
+} fgmm_macaddr_mobile_identity_t;
 
-#define FOREACH_IDENTITY_TYPE(TYPE_DEF)       \
-  TYPE_DEF(FGS_MOBILE_IDENTITY_NOIDENTITY, 0) \
-  TYPE_DEF(FGS_MOBILE_IDENTITY_SUCI, 1)       \
-  TYPE_DEF(FGS_MOBILE_IDENTITY_5G_GUTI, 2)    \
-  TYPE_DEF(FGS_MOBILE_IDENTITY_IMEI, 3)       \
-  TYPE_DEF(FGS_MOBILE_IDENTITY_5GS_TMSI, 4)   \
-  TYPE_DEF(FGS_MOBILE_IDENTITY_IMEISV, 5)     \
-  TYPE_DEF(FGS_MOBILE_IDENTITY_MAC_ADDR, 6)   \
-  TYPE_DEF(FGS_MOBILE_IDENTITY_EUI64, 7)
+#define FOREACH_IDENTITY_TYPE(TYPE_DEF)         \
+  TYPE_DEF(FGMM_MOBILE_IDENTITY_NO_IDENTITY, 0) \
+  TYPE_DEF(FGMM_MOBILE_IDENTITY_SUCI, 1)        \
+  TYPE_DEF(FGMM_MOBILE_IDENTITY_5G_GUTI, 2)     \
+  TYPE_DEF(FGMM_MOBILE_IDENTITY_IMEI, 3)        \
+  TYPE_DEF(FGMM_MOBILE_IDENTITY_5G_S_TMSI, 4)   \
+  TYPE_DEF(FGMM_MOBILE_IDENTITY_IMEISV, 5)      \
+  TYPE_DEF(FGMM_MOBILE_IDENTITY_MAC_ADDRESS, 6) \
+  TYPE_DEF(FGMM_MOBILE_IDENTITY_EUI_64, 7)
 
-typedef enum { FOREACH_IDENTITY_TYPE(TO_ENUM) } fgs_identity_type_t;
+typedef enum { FOREACH_IDENTITY_TYPE(TO_ENUM) } fgmm_mobile_identity_type_t;
 
-static const text_info_t fgs_identity_type_text[] = {FOREACH_IDENTITY_TYPE(TO_TEXT)};
+static const text_info_t fgmm_mobile_identity_type_text[] = {FOREACH_IDENTITY_TYPE(TO_TEXT)};
 
 // clang-format off
-typedef union FGSMobileIdentity_tag {
-  NoIdentity5GSMobileIdentity_t   noidentity;
-  Suci5GSMobileIdentity_t         suci;
-  Guti5GSMobileIdentity_t         guti;
-  Imei5GSMobileIdentity_t         imei;
-  Stmsi5GSMobileIdentity_t        stmsi;
-  Imeisv5GSMobileIdentity_t       imeisv;
-  Macaddr5GSMobileIdentity_t      macaddress;
-} FGSMobileIdentity;
+typedef union fgmm_mobile_identity {
+  fgmm_no_identity_mobile_identity_t   noidentity;
+  fgmm_suci_mobile_identity_t         suci;
+  fgmm_guti_mobile_identity_t         guti;
+  fgmm_imei_mobile_identity_t         imei;
+  fgmm_5g_s_tmsi_mobile_identity_t        fiveg_s_tmsi;
+  fgmm_imeisv_mobile_identity_t       imeisv;
+  fgmm_macaddr_mobile_identity_t      macaddress;
+} fgmm_mobile_identity_t;
 // clang-format on
 
 /// IEI of the 5G-GUTI in the messages that carry it as an optional IE (TS 24.501: Registration Accept 8.2.7,
 /// Configuration Update Command 8.2.19)
 #define IEI_5G_GUTI 0x77
 
-int encode_5gs_mobile_identity(const FGSMobileIdentity *fgsmobileidentity, uint8_t iei, uint8_t *buffer, uint32_t len);
+int encode_fgmm_mobile_identity(const fgmm_mobile_identity_t *mobile_identity, uint8_t iei, uint8_t *buffer, uint32_t len);
 
 /** @brief Equality check of two 5G-GUTI mobile identities (all fields) */
-bool eq_fgs_guti(const Guti5GSMobileIdentity_t *a, const Guti5GSMobileIdentity_t *b);
+bool eq_fgmm_guti(const fgmm_guti_mobile_identity_t *a, const fgmm_guti_mobile_identity_t *b);
 
-int decode_5gs_mobile_identity(FGSMobileIdentity *fgsmobileidentity, uint8_t iei, const uint8_t *buffer, uint32_t len);
+int decode_fgmm_mobile_identity(fgmm_mobile_identity_t *mobile_identity, uint8_t iei, const uint8_t *buffer, uint32_t len);
 
-int encode_stmsi_5gs_mobile_identity(uint8_t *buffer, const Stmsi5GSMobileIdentity_t *stmsi, uint32_t len);
-int decode_stmsi_5gs_mobile_identity(Stmsi5GSMobileIdentity_t *stmsi, const uint8_t *buffer, uint32_t len);
+int encode_fgmm_5g_s_tmsi_mobile_identity(uint8_t *buffer, const fgmm_5g_s_tmsi_mobile_identity_t *stmsi, uint32_t len);
+int decode_fgmm_5g_s_tmsi_mobile_identity(fgmm_5g_s_tmsi_mobile_identity_t *stmsi, const uint8_t *buffer, uint32_t len);
 
 /* NAS message container (TS 24.501 clause 9.11.3.33) */
-#define FGC_NAS_MESSAGE_CONTAINER_MINIMUM_LENGTH 4
+#define FGMM_NAS_MESSAGE_CONTAINER_MINIMUM_LENGTH 4
 
-typedef struct FGCNasMessageContainer_tag {
+typedef struct fgmm_nas_message_container {
   OctetString nasmessagecontainercontents;
-} FGCNasMessageContainer;
+} fgmm_nas_message_container_t;
 
-int encode_fgc_nas_message_container(const FGCNasMessageContainer *nasmessagecontainer, uint8_t iei, uint8_t *buffer, uint32_t len);
+int encode_fgmm_nas_message_container(const fgmm_nas_message_container_t *nasmessagecontainer,
+                                      uint8_t iei,
+                                      uint8_t *buffer,
+                                      uint32_t len);
 
-int decode_fgc_nas_message_container(FGCNasMessageContainer *nasmessagecontainer, uint8_t iei, uint8_t *buffer, uint32_t len);
+int decode_fgmm_nas_message_container(fgmm_nas_message_container_t *nasmessagecontainer,
+                                      uint8_t iei,
+                                      uint8_t *buffer,
+                                      uint32_t len);
 
 /* NAS key set identifier (TS 24.501 clause 9.11.3.32) */
-typedef struct FGSNasKeySetIdentifier_tag {
-#define FGS_NAS_KEY_SET_IDENTIFIER_NATIVE 0
-#define FGS_NAS_KEY_SET_IDENTIFIER_MAPPED 1
+typedef struct fgmm_nas_key_set_identifier {
+#define FGMM_NAS_KEY_SET_IDENTIFIER_NATIVE 0
+#define FGMM_NAS_KEY_SET_IDENTIFIER_MAPPED 1
   uint8_t tsc : 1;
-#define FGS_NAS_KEY_SET_IDENTIFIER_NOT_AVAILABLE 0b111
+#define FGMM_NAS_KEY_SET_IDENTIFIER_NOT_AVAILABLE 0b111
   uint8_t naskeysetidentifier : 3;
-} FGSNasKeySetIdentifier;
+} fgmm_nas_key_set_identifier_t;
 
-uint8_t encode_fgs_nas_key_set_identifier(const FGSNasKeySetIdentifier *naskeysetidentifier, uint8_t iei);
-int decode_fgs_nas_key_set_identifier(FGSNasKeySetIdentifier *naskeysetidentifier, uint8_t iei, uint8_t value);
+uint8_t encode_fgmm_nas_key_set_identifier(const fgmm_nas_key_set_identifier_t *naskeysetidentifier, uint8_t iei);
+int decode_fgmm_nas_key_set_identifier(fgmm_nas_key_set_identifier_t *naskeysetidentifier, uint8_t iei, uint8_t value);
 
 #endif /* FGMM_IES_H */

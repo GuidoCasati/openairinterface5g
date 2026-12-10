@@ -21,12 +21,14 @@
  * Direction: UE to AMF
  */
 
-typedef struct fgs_security_mode_complete_msg_tag {
+typedef struct fgmm_security_mode_complete_msg {
   /* Mandatory fields */
-  FGSMobileIdentity fgsmobileidentity;
-  FGCNasMessageContainer fgsnasmessagecontainer;
-} fgs_security_mode_complete_msg;
+  fgmm_mobile_identity_t mobile_identity;
+  fgmm_nas_message_container_t nas_message_container;
+} fgmm_security_mode_complete_msg_t;
 
-int encode_fgs_security_mode_complete(const fgs_security_mode_complete_msg *fgs_security_mode_comp, uint8_t *buffer, uint32_t len);
+int encode_fgmm_security_mode_complete(const fgmm_security_mode_complete_msg_t *fgs_security_mode_comp,
+                                       uint8_t *buffer,
+                                       uint32_t len);
 
 #endif /* ! defined(FGMM_SECURITY_MODE_COMPLETE_H_) */

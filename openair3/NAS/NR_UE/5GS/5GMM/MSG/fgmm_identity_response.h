@@ -21,9 +21,9 @@
  * Direction: UE to AMF
  */
 
-typedef struct fgmm_identity_response_msg_s {
+typedef struct fgmm_identity_response_msg {
   /* Mandatory fields */
-  FGSMobileIdentity fgsmobileidentity;
+  fgmm_mobile_identity_t mobile_identity;
 } fgmm_identity_response_msg;
 
 int encode_fgmm_identity_response(uint8_t *buffer, const fgmm_identity_response_msg *fgs_identity_reps, uint32_t len);

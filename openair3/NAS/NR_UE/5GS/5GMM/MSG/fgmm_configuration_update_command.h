@@ -15,7 +15,7 @@ typedef struct {
   bool ack_requested;
   bool registration_requested;
   // 5G-GUTI (Optional)
-  FGSMobileIdentity *guti;
+  fgmm_mobile_identity_t *guti;
 } fgmm_configuration_update_command_t;
 
 int decode_fgmm_configuration_update_command(fgmm_configuration_update_command_t *msg, const byte_array_t *buffer);

@@ -9,12 +9,12 @@
 #include "common/utils/ds/byte_array.h"
 
 typedef struct {
-  cause_id_t cause;
-} fgs_registration_reject_msg_t;
+  fgmm_cause_t cause;
+} fgmm_registration_reject_msg_t;
 
-int decode_fgs_registration_reject(fgs_registration_reject_msg_t *msg, const byte_array_t *buffer);
-int encode_fgs_registration_reject(byte_array_t *buffer, const fgs_registration_reject_msg_t *msg);
-bool eq_registration_reject(const fgs_registration_reject_msg_t *a, const fgs_registration_reject_msg_t *b);
-void free_fgs_registration_reject(fgs_registration_reject_msg_t *msg);
+int decode_fgmm_registration_reject(fgmm_registration_reject_msg_t *msg, const byte_array_t *buffer);
+int encode_fgmm_registration_reject(byte_array_t *buffer, const fgmm_registration_reject_msg_t *msg);
+bool eq_fgmm_registration_reject(const fgmm_registration_reject_msg_t *a, const fgmm_registration_reject_msg_t *b);
+void free_fgmm_registration_reject(fgmm_registration_reject_msg_t *msg);
 
 #endif /* FGS_REGISTRATION_REJECT_H */

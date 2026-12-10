@@ -14,7 +14,7 @@
 #define SERVICE_REJECT_MIN_LEN 1 // 1 octet
 
 /** @brief Encode Service Reject (8.2.18 of 3GPP TS 24.501) */
-int encode_fgs_service_reject(byte_array_t *buffer, const fgs_service_reject_msg_t *msg)
+int encode_fgmm_service_reject(byte_array_t *buffer, const fgmm_service_reject_msg_t *msg)
 {
   if (buffer->len < SERVICE_REJECT_MIN_LEN) {
     PRINT_ERROR("Failed to encode Service Reject: missing Cause IE!\n");
@@ -52,7 +52,7 @@ int encode_fgs_service_reject(byte_array_t *buffer, const fgs_service_reject_msg
 }
 
 /** @brief Decode Service Reject (8.2.18 of 3GPP TS 24.501) */
-int decode_fgs_service_reject(fgs_service_reject_msg_t *msg, const byte_array_t *buffer)
+int decode_fgmm_service_reject(fgmm_service_reject_msg_t *msg, const byte_array_t *buffer)
 {
   if (buffer->len < SERVICE_REJECT_MIN_LEN) {
     PRINT_ERROR("Nothing to decode: missing Cause IE!\n");
@@ -129,7 +129,7 @@ int decode_fgs_service_reject(fgs_service_reject_msg_t *msg, const byte_array_t 
 }
 
 /** @brief Equality check for Service Reject (enc/dec) */
-bool eq_service_reject(const fgs_service_reject_msg_t *a, const fgs_service_reject_msg_t *b)
+bool eq_fgmm_service_reject(const fgmm_service_reject_msg_t *a, const fgmm_service_reject_msg_t *b)
 {
   _EQ_CHECK_INT(a->cause, b->cause);
   _EQ_CHECK_INT(a->has_psi_status, b->has_psi_status);
@@ -156,7 +156,7 @@ bool eq_service_reject(const fgs_service_reject_msg_t *a, const fgs_service_reje
   return true;
 }
 
-void free_fgs_service_reject(fgs_service_reject_msg_t *msg)
+void free_fgmm_service_reject(fgmm_service_reject_msg_t *msg)
 {
   free(msg->t3446);
   free(msg->t3448);

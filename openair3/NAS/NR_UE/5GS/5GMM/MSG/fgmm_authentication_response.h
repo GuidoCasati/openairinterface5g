@@ -22,9 +22,9 @@
 #define FGS_AUTHENTICATION_RESPONSE_PARAMETER_MAXIMUM_LENGTH 18
 
 /* Authentication response parameter (TS 24.501 clause 9.11.3.16) */
-typedef struct FGSAuthenticationResponseParameter_tag {
+typedef struct fgmm_authentication_response_parameter {
   OctetString res;
-} FGSAuthenticationResponseParameter;
+} fgmm_authentication_response_parameter_t;
 
 /*
  * Message name: Authentication response
@@ -33,13 +33,13 @@ typedef struct FGSAuthenticationResponseParameter_tag {
  * Direction: UE to network
  */
 
-typedef struct fgs_authentication_response_msg_tag {
+typedef struct fgmm_authentication_response_msg {
   /* Mandatory fields */
-  FGSAuthenticationResponseParameter authenticationresponseparameter;
-} fgs_authentication_response_msg;
+  fgmm_authentication_response_parameter_t authenticationresponseparameter;
+} fgmm_authentication_response_msg_t;
 
-int encode_fgs_authentication_response(const fgs_authentication_response_msg *authentication_response,
-                                       uint8_t *buffer,
-                                       uint32_t len);
+int encode_fgmm_authentication_response(const fgmm_authentication_response_msg_t *authentication_response,
+                                        uint8_t *buffer,
+                                        uint32_t len);
 
 #endif /* ! defined(FGMM_AUTHENTICATION_RESPONSE_H_) */

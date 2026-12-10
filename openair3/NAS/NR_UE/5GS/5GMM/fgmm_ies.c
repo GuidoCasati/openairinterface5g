@@ -19,7 +19,7 @@
 #include "common/utils/ds/byte_array.h"
 #include "common/utils/eq_check.h" /* PRINT_ERROR */
 
-#define FGS_NAS_CAUSE_LENGTH 1
+#define FGMM_NAS_CAUSE_LENGTH 1
 
 /**
  * Encode PDU Session Status and PDU session reactivation result (optional IEs)
@@ -119,11 +119,11 @@ int decode_pdu_session_ie(uint8_t *psi, const byte_array_t *buffer, bool *presen
 }
 
 /** @brief Encode 5GMM cause IE (TS 24.501 clause 9.11.3.2). */
-int encode_fgs_nas_cause(byte_array_t *buffer, const cause_id_t *cause)
+int encode_fgmm_cause(byte_array_t *buffer, const fgmm_cause_t *cause)
 {
   uint32_t encoded = 0;
 
-  if (buffer->len < FGS_NAS_CAUSE_LENGTH)
+  if (buffer->len < FGMM_NAS_CAUSE_LENGTH)
     return -1;
 
   buffer->buf[encoded++] = *cause;
@@ -132,11 +132,11 @@ int encode_fgs_nas_cause(byte_array_t *buffer, const cause_id_t *cause)
 }
 
 /** @brief Decode 5GMM cause IE (TS 24.501 clause 9.11.3.2). */
-int decode_fgs_nas_cause(cause_id_t *cause, const byte_array_t *buffer)
+int decode_fgmm_cause(fgmm_cause_t *cause, const byte_array_t *buffer)
 {
   int decoded = 0;
 
-  if (buffer->len < FGS_NAS_CAUSE_LENGTH)
+  if (buffer->len < FGMM_NAS_CAUSE_LENGTH)
     return -1; // nothing to decode
 
   *cause = buffer->buf[decoded++];
@@ -145,20 +145,20 @@ int decode_fgs_nas_cause(cause_id_t *cause, const byte_array_t *buffer)
 }
 
 /* 5GS mobile identity (TS 24.501 clause 9.11.3.4) */
-#define MIN_LEN_FGS_MOBILE_ID_IE 3 // type of identity "No identity"
-#define LEN_5G_FGS_TMSI_IE 9
+#define MIN_LEN_FGMM_MOBILE_ID_IE 3 // type of identity "No identity"
+#define LEN_5G_TMSI_IE 9
 #define LEN_5G_GUTI_CONTENTS 11 // octets 4 to 14
 
-static int decode_guti_5gs_mobile_identity(Guti5GSMobileIdentity_t *guti, const uint8_t *buffer);
+static int decode_fgmm_guti_mobile_identity(fgmm_guti_mobile_identity_t *guti, const uint8_t *buffer);
 
-static int encode_guti_5gs_mobile_identity(const Guti5GSMobileIdentity_t *guti, uint8_t *buffer);
-static int encode_suci_5gs_mobile_identity(const Suci5GSMobileIdentity_t *suci, uint8_t *buffer, uint32_t len);
-static int encode_imeisv_5gs_mobile_identity(const Imeisv5GSMobileIdentity_t *imeisv, uint8_t *buffer);
+static int encode_fgmm_guti_mobile_identity(const fgmm_guti_mobile_identity_t *guti, uint8_t *buffer);
+static int encode_fgmm_suci_mobile_identity(const fgmm_suci_mobile_identity_t *suci, uint8_t *buffer, uint32_t len);
+static int encode_fgmm_imeisv_mobile_identity(const fgmm_imeisv_mobile_identity_t *imeisv, uint8_t *buffer);
 
-int encode_stmsi_5gs_mobile_identity(uint8_t *buffer, const Stmsi5GSMobileIdentity_t *stmsi, uint32_t len)
+int encode_fgmm_5g_s_tmsi_mobile_identity(uint8_t *buffer, const fgmm_5g_s_tmsi_mobile_identity_t *stmsi, uint32_t len)
 {
   // Return if buffer is shorter than min length
-  if (len < LEN_5G_FGS_TMSI_IE)
+  if (len < LEN_5G_TMSI_IE)
     return -1;
 
   uint32_t encoded = 0;
@@ -173,13 +173,13 @@ int encode_stmsi_5gs_mobile_identity(uint8_t *buffer, const Stmsi5GSMobileIdenti
   return encoded;
 }
 
-int decode_stmsi_5gs_mobile_identity(Stmsi5GSMobileIdentity_t *stmsi, const uint8_t *buffer, uint32_t len)
+int decode_fgmm_5g_s_tmsi_mobile_identity(fgmm_5g_s_tmsi_mobile_identity_t *stmsi, const uint8_t *buffer, uint32_t len)
 {
   int decoded = 0;
   uint16_t temp;
 
   // Return if buffer is shorter than min length
-  if (len < LEN_5G_FGS_TMSI_IE)
+  if (len < LEN_5G_TMSI_IE)
     return -1;
 
   // Octet 4: spare (bit 3) and type of identity (bits 0-2)
@@ -188,7 +188,7 @@ int decode_stmsi_5gs_mobile_identity(Stmsi5GSMobileIdentity_t *stmsi, const uint
   stmsi->typeofidentity = *(buffer + decoded) & 0x7;
 
   // Validate type of identity
-  if (stmsi->typeofidentity != FGS_MOBILE_IDENTITY_5GS_TMSI) {
+  if (stmsi->typeofidentity != FGMM_MOBILE_IDENTITY_5G_S_TMSI) {
     return -1;
   }
 
@@ -205,14 +205,14 @@ int decode_stmsi_5gs_mobile_identity(Stmsi5GSMobileIdentity_t *stmsi, const uint
   return decoded;
 }
 
-int decode_5gs_mobile_identity(FGSMobileIdentity *fgsmobileidentity, uint8_t iei, const uint8_t *buffer, uint32_t len)
+int decode_fgmm_mobile_identity(fgmm_mobile_identity_t *mobile_identity, uint8_t iei, const uint8_t *buffer, uint32_t len)
 {
   int decoded_rc = TLV_DECODE_VALUE_DOESNT_MATCH;
   int decoded = 0;
   uint16_t ielen = 0;
 
   // IEI (if any), 2 octets of length and the type of identity (TS 24.501 §9.11.3.4)
-  CHECK_LENGTH_DECODER(len, (iei > 0) + MIN_LEN_FGS_MOBILE_ID_IE);
+  CHECK_LENGTH_DECODER(len, (iei > 0) + MIN_LEN_FGMM_MOBILE_ID_IE);
   if (iei > 0) {
     CHECK_IEI_DECODER(iei, *buffer);
     decoded++;
@@ -223,9 +223,9 @@ int decode_5gs_mobile_identity(FGSMobileIdentity *fgsmobileidentity, uint8_t iei
 
   uint8_t typeofidentity = *(buffer + decoded) & 0x7;
 
-  if (typeofidentity == FGS_MOBILE_IDENTITY_5G_GUTI) {
+  if (typeofidentity == FGMM_MOBILE_IDENTITY_5G_GUTI) {
     CHECK_LENGTH_DECODER(ielen, LEN_5G_GUTI_CONTENTS);
-    decoded_rc = decode_guti_5gs_mobile_identity(&fgsmobileidentity->guti, buffer + decoded);
+    decoded_rc = decode_fgmm_guti_mobile_identity(&mobile_identity->guti, buffer + decoded);
   } else {
     PRINT_ERROR("5GS Mobile Identity: decoding of type of identity %d not implemented\n", typeofidentity);
     return TLV_DECODE_VALUE_DOESNT_MATCH;
@@ -238,10 +238,10 @@ int decode_5gs_mobile_identity(FGSMobileIdentity *fgsmobileidentity, uint8_t iei
   return (decoded + decoded_rc);
 }
 
-int encode_5gs_mobile_identity(const FGSMobileIdentity *fgsmobileidentity, uint8_t iei, uint8_t *buffer, uint32_t len)
+int encode_fgmm_mobile_identity(const fgmm_mobile_identity_t *mobile_identity, uint8_t iei, uint8_t *buffer, uint32_t len)
 {
   // Return if buffer is shorter than min length
-  if (len < MIN_LEN_FGS_MOBILE_ID_IE)
+  if (len < MIN_LEN_FGMM_MOBILE_ID_IE)
     return -1;
 
   int encoded_rc = TLV_ENCODE_VALUE_DOESNT_MATCH;
@@ -255,20 +255,20 @@ int encode_5gs_mobile_identity(const FGSMobileIdentity *fgsmobileidentity, uint8
   encoded = encoded + 2;
   len -= encoded;
 
-  if (fgsmobileidentity->guti.typeofidentity == FGS_MOBILE_IDENTITY_5G_GUTI) {
-    encoded_rc = encode_guti_5gs_mobile_identity(&fgsmobileidentity->guti, buffer + encoded);
+  if (mobile_identity->guti.typeofidentity == FGMM_MOBILE_IDENTITY_5G_GUTI) {
+    encoded_rc = encode_fgmm_guti_mobile_identity(&mobile_identity->guti, buffer + encoded);
   }
 
-  if (fgsmobileidentity->suci.typeofidentity == FGS_MOBILE_IDENTITY_SUCI) {
-    encoded_rc = encode_suci_5gs_mobile_identity(&fgsmobileidentity->suci, buffer + encoded, len);
+  if (mobile_identity->suci.typeofidentity == FGMM_MOBILE_IDENTITY_SUCI) {
+    encoded_rc = encode_fgmm_suci_mobile_identity(&mobile_identity->suci, buffer + encoded, len);
   }
 
-  if (fgsmobileidentity->imeisv.typeofidentity == FGS_MOBILE_IDENTITY_IMEISV) {
-    encoded_rc = encode_imeisv_5gs_mobile_identity(&fgsmobileidentity->imeisv, buffer + encoded);
+  if (mobile_identity->imeisv.typeofidentity == FGMM_MOBILE_IDENTITY_IMEISV) {
+    encoded_rc = encode_fgmm_imeisv_mobile_identity(&mobile_identity->imeisv, buffer + encoded);
   }
 
-  if (fgsmobileidentity->stmsi.typeofidentity == FGS_MOBILE_IDENTITY_5GS_TMSI) {
-    encoded_rc = encode_stmsi_5gs_mobile_identity(buffer + encoded, &fgsmobileidentity->stmsi, len);
+  if (mobile_identity->fiveg_s_tmsi.typeofidentity == FGMM_MOBILE_IDENTITY_5G_S_TMSI) {
+    encoded_rc = encode_fgmm_5g_s_tmsi_mobile_identity(buffer + encoded, &mobile_identity->fiveg_s_tmsi, len);
   }
 
   if (encoded_rc < 0) {
@@ -286,7 +286,7 @@ int encode_5gs_mobile_identity(const FGSMobileIdentity *fgsmobileidentity, uint8
   return (encoded + encoded_rc);
 }
 
-static int decode_guti_5gs_mobile_identity(Guti5GSMobileIdentity_t *guti, const uint8_t *buffer)
+static int decode_fgmm_guti_mobile_identity(fgmm_guti_mobile_identity_t *guti, const uint8_t *buffer)
 {
   int decoded = 0;
   uint16_t temp;
@@ -309,7 +309,7 @@ static int decode_guti_5gs_mobile_identity(Guti5GSMobileIdentity_t *guti, const 
   }
   guti->typeofidentity = *(buffer + decoded) & 0x7;
 
-  if (guti->typeofidentity != FGS_MOBILE_IDENTITY_5G_GUTI) {
+  if (guti->typeofidentity != FGMM_MOBILE_IDENTITY_5G_GUTI) {
     return (TLV_ENCODE_VALUE_DOESNT_MATCH);
   }
 
@@ -334,7 +334,7 @@ static int decode_guti_5gs_mobile_identity(Guti5GSMobileIdentity_t *guti, const 
   return decoded;
 }
 
-static int encode_guti_5gs_mobile_identity(const Guti5GSMobileIdentity_t *guti, uint8_t *buffer)
+static int encode_fgmm_guti_mobile_identity(const fgmm_guti_mobile_identity_t *guti, uint8_t *buffer)
 {
   uint32_t encoded = 0;
   uint16_t temp;
@@ -357,7 +357,7 @@ static int encode_guti_5gs_mobile_identity(const Guti5GSMobileIdentity_t *guti, 
   return encoded;
 }
 
-static int encode_suci_5gs_mobile_identity(const Suci5GSMobileIdentity_t *suci, uint8_t *buffer, uint32_t len)
+static int encode_fgmm_suci_mobile_identity(const fgmm_suci_mobile_identity_t *suci, uint8_t *buffer, uint32_t len)
 {
   uint32_t encoded = 0;
 
@@ -416,7 +416,7 @@ static int encode_suci_5gs_mobile_identity(const Suci5GSMobileIdentity_t *suci, 
   return encoded;
 }
 
-static int encode_imeisv_5gs_mobile_identity(const Imeisv5GSMobileIdentity_t *imeisv, uint8_t *buffer)
+static int encode_fgmm_imeisv_mobile_identity(const fgmm_imeisv_mobile_identity_t *imeisv, uint8_t *buffer)
 {
   uint32_t encoded = 0;
   *(buffer + encoded) = 0x00 | (imeisv->digittac01 << 4) | (imeisv->oddeven << 3) | (imeisv->typeofidentity);
@@ -441,7 +441,7 @@ static int encode_imeisv_5gs_mobile_identity(const Imeisv5GSMobileIdentity_t *im
   return encoded;
 }
 
-bool eq_fgs_guti(const Guti5GSMobileIdentity_t *a, const Guti5GSMobileIdentity_t *b)
+bool eq_fgmm_guti(const fgmm_guti_mobile_identity_t *a, const fgmm_guti_mobile_identity_t *b)
 {
   _EQ_CHECK_INT(a->spare, b->spare);
   _EQ_CHECK_INT(a->oddeven, b->oddeven);
@@ -460,7 +460,7 @@ bool eq_fgs_guti(const Guti5GSMobileIdentity_t *a, const Guti5GSMobileIdentity_t
 }
 
 /* NAS message container (TS 24.501 clause 9.11.3.33) */
-int decode_fgc_nas_message_container(FGCNasMessageContainer *nasmessagecontainer, uint8_t iei, uint8_t *buffer, uint32_t len)
+int decode_fgmm_nas_message_container(fgmm_nas_message_container_t *nasmessagecontainer, uint8_t iei, uint8_t *buffer, uint32_t len)
 {
   int decoded = 0;
   uint16_t ielen = 0;
@@ -487,12 +487,15 @@ int decode_fgc_nas_message_container(FGCNasMessageContainer *nasmessagecontainer
   return decoded;
 }
 
-int encode_fgc_nas_message_container(const FGCNasMessageContainer *nasmessagecontainer, uint8_t iei, uint8_t *buffer, uint32_t len)
+int encode_fgmm_nas_message_container(const fgmm_nas_message_container_t *nasmessagecontainer,
+                                      uint8_t iei,
+                                      uint8_t *buffer,
+                                      uint32_t len)
 {
   uint32_t encoded = 0;
   int encode_result;
   /* Checking IEI and pointer */
-  CHECK_PDU_POINTER_AND_LENGTH_ENCODER(buffer, FGC_NAS_MESSAGE_CONTAINER_MINIMUM_LENGTH, len);
+  CHECK_PDU_POINTER_AND_LENGTH_ENCODER(buffer, FGMM_NAS_MESSAGE_CONTAINER_MINIMUM_LENGTH, len);
 
   if (iei > 0) {
     *buffer = iei;
@@ -514,7 +517,7 @@ int encode_fgc_nas_message_container(const FGCNasMessageContainer *nasmessagecon
 }
 
 /** @brief Decode NAS key set identifier (TS 24.501 clause 9.11.3.32). */
-int decode_fgs_nas_key_set_identifier(FGSNasKeySetIdentifier *naskeysetidentifier, uint8_t iei, uint8_t value)
+int decode_fgmm_nas_key_set_identifier(fgmm_nas_key_set_identifier_t *naskeysetidentifier, uint8_t iei, uint8_t value)
 {
   if (iei > 0) {
     CHECK_IEI_DECODER((value & 0xf0), iei);
@@ -527,7 +530,7 @@ int decode_fgs_nas_key_set_identifier(FGSNasKeySetIdentifier *naskeysetidentifie
 }
 
 /** @brief Encode NAS key set identifier (TS 24.501 clause 9.11.3.32). */
-uint8_t encode_fgs_nas_key_set_identifier(const FGSNasKeySetIdentifier *naskeysetidentifier, uint8_t iei)
+uint8_t encode_fgmm_nas_key_set_identifier(const fgmm_nas_key_set_identifier_t *naskeysetidentifier, uint8_t iei)
 {
   return ((iei & 0xf0) | (naskeysetidentifier->tsc & 0x1) << 3) | (naskeysetidentifier->naskeysetidentifier & 0x7);
 }

@@ -99,16 +99,16 @@ static const text_info_t security_state_info[] = {FOREACH_STATE(TO_TEXT)};
 typedef struct {
   fgmm_msg_header_t header;
   union {
-    registration_request_msg registration_request;
-    fgs_service_request_msg_t service_request;
-    fgmm_identity_response_msg fgs_identity_response;
-    fgs_authentication_response_msg fgs_auth_response;
-    fgmm_auth_failure_t fgmm_auth_failure;
-    fgs_deregistration_request_ue_originating_msg fgs_deregistration_request_ue_originating;
-    fgs_security_mode_complete_msg fgs_security_mode_complete;
-    fgs_security_mode_reject_msg fgs_security_mode_reject;
-    registration_complete_msg registration_complete;
-    fgs_uplink_nas_transport_msg uplink_nas_transport;
+    fgmm_registration_request_msg_t registration_request;
+    fgmm_service_request_msg_t service_request;
+    fgmm_identity_response_msg identity_response;
+    fgmm_authentication_response_msg_t authentication_response;
+    fgmm_auth_failure_t auth_failure;
+    fgmm_deregistration_request_ue_originating_msg_t deregistration_request_ue_originating;
+    fgmm_security_mode_complete_msg_t security_mode_complete;
+    fgmm_security_mode_reject_msg_t security_mode_reject;
+    fgmm_registration_complete_msg_t registration_complete;
+    fgmm_uplink_nas_transport_msg_t uplink_nas_transport;
   } mm_msg;
 } fgmm_nas_message_plain_t;
 
@@ -134,35 +134,35 @@ static int mm_msg_encode(const fgmm_nas_message_plain_t *p, uint8_t *buffer, uin
 
   switch (msg_type) {
     case FGS_REGISTRATION_REQUEST:
-      enc_msg = encode_registration_request(&p->mm_msg.registration_request, buffer, len);
+      enc_msg = encode_fgmm_registration_request(&p->mm_msg.registration_request, buffer, len);
       break;
     case FGS_IDENTITY_RESPONSE:
-      enc_msg = encode_fgmm_identity_response(buffer, &p->mm_msg.fgs_identity_response, len);
+      enc_msg = encode_fgmm_identity_response(buffer, &p->mm_msg.identity_response, len);
       break;
     case FGS_AUTHENTICATION_RESPONSE:
-      enc_msg = encode_fgs_authentication_response(&p->mm_msg.fgs_auth_response, buffer, len);
+      enc_msg = encode_fgmm_authentication_response(&p->mm_msg.authentication_response, buffer, len);
       break;
     case FGS_AUTHENTICATION_FAILURE: {
       byte_array_t ba = {.buf = buffer, .len = len};
-      enc_msg = encode_fgmm_auth_failure(&ba, &p->mm_msg.fgmm_auth_failure);
+      enc_msg = encode_fgmm_auth_failure(&ba, &p->mm_msg.auth_failure);
       break;
     }
     case FGS_SECURITY_MODE_COMPLETE:
-      enc_msg = encode_fgs_security_mode_complete(&p->mm_msg.fgs_security_mode_complete, buffer, len);
+      enc_msg = encode_fgmm_security_mode_complete(&p->mm_msg.security_mode_complete, buffer, len);
       break;
     case FGS_SECURITY_MODE_REJECT: {
       byte_array_t ba = {.buf = buffer, .len = len};
-      enc_msg = encode_fgs_security_mode_reject(&ba, &p->mm_msg.fgs_security_mode_reject);
+      enc_msg = encode_fgmm_security_mode_reject(&ba, &p->mm_msg.security_mode_reject);
       break;
     }
     case FGS_UPLINK_NAS_TRANSPORT:
-      enc_msg = encode_fgs_uplink_nas_transport(&p->mm_msg.uplink_nas_transport, buffer, len);
+      enc_msg = encode_fgmm_uplink_nas_transport(&p->mm_msg.uplink_nas_transport, buffer, len);
       break;
     case FGS_DEREGISTRATION_REQUEST_UE_ORIGINATING:
-      enc_msg = encode_fgs_deregistration_request_ue_originating(&p->mm_msg.fgs_deregistration_request_ue_originating, buffer, len);
+      enc_msg = encode_fgmm_deregistration_request_ue_originating(&p->mm_msg.deregistration_request_ue_originating, buffer, len);
       break;
     case FGS_SERVICE_REQUEST:
-      enc_msg = encode_fgs_service_request(buffer, &p->mm_msg.service_request, len);
+      enc_msg = encode_fgmm_service_request(buffer, &p->mm_msg.service_request, len);
       break;
     case FGS_CONFIGURATION_UPDATE_COMPLETE:
       enc_msg = 0; // 5GMM header only (TS 24.501 8.2.20)
@@ -585,9 +585,9 @@ static void suci_profile_scheme_a_generate_output(const uint8_t home_network_pub
   }
 }
 
-static int fill_suci(FGSMobileIdentity *mi, const uicc_t *uicc)
+static int fill_suci(fgmm_mobile_identity_t *mi, const uicc_t *uicc)
 {
-  mi->suci.typeofidentity = FGS_MOBILE_IDENTITY_SUCI;
+  mi->suci.typeofidentity = FGMM_MOBILE_IDENTITY_SUCI;
   mi->suci.mncdigit1 = uicc->nmc_size == 2 ? uicc->imsiStr[3] - '0' : uicc->imsiStr[4] - '0';
   mi->suci.mncdigit2 = uicc->nmc_size == 2 ? uicc->imsiStr[4] - '0' : uicc->imsiStr[5] - '0';
   mi->suci.mncdigit3 = uicc->nmc_size == 2 ? 0xF : uicc->imsiStr[3] - '0';
@@ -656,10 +656,10 @@ static int fill_suci(FGSMobileIdentity *mi, const uicc_t *uicc)
         mi->suci.protectionschemeId,
         mi->suci.homenetworkpki,
         mi->suci.schemeoutput);
-  return sizeof(Suci5GSMobileIdentity_t);
+  return sizeof(fgmm_suci_mobile_identity_t);
 }
 
-static int fill_guti(FGSMobileIdentity *mi, const Guti5GSMobileIdentity_t *guti)
+static int fill_guti(fgmm_mobile_identity_t *mi, const fgmm_guti_mobile_identity_t *guti)
 {
   AssertFatal(guti != NULL, "UE has no GUTI\n");
   mi->guti = *guti;
@@ -678,7 +678,7 @@ static int fill_guti(FGSMobileIdentity *mi, const Guti5GSMobileIdentity_t *guti)
   return 13;
 }
 
-static int fill_fgstmsi(Stmsi5GSMobileIdentity_t *stmsi, const Guti5GSMobileIdentity_t *guti)
+static int fill_fgstmsi(fgmm_5g_s_tmsi_mobile_identity_t *stmsi, const fgmm_guti_mobile_identity_t *guti)
 {
   AssertFatal(guti != NULL, "UE has no GUTI\n");
   stmsi->amfpointer = guti->amfpointer;
@@ -686,15 +686,15 @@ static int fill_fgstmsi(Stmsi5GSMobileIdentity_t *stmsi, const Guti5GSMobileIden
   stmsi->tmsi = guti->tmsi;
   stmsi->digit1 = DIGIT1;
   stmsi->spare = 0;
-  stmsi->typeofidentity = FGS_MOBILE_IDENTITY_5GS_TMSI;
+  stmsi->typeofidentity = FGMM_MOBILE_IDENTITY_5G_S_TMSI;
   /* 2 octets length field + 7 octets encoded 5G-S-TMSI contents */
   return 9;
 }
 
-static int fill_imeisv(FGSMobileIdentity *mi, const uicc_t *uicc)
+static int fill_imeisv(fgmm_mobile_identity_t *mi, const uicc_t *uicc)
 {
   int i = 0;
-  mi->imeisv.typeofidentity = FGS_MOBILE_IDENTITY_IMEISV;
+  mi->imeisv.typeofidentity = FGMM_MOBILE_IDENTITY_IMEISV;
   mi->imeisv.digittac01 = getImeisvDigit(uicc, i++);
   mi->imeisv.digittac02 = getImeisvDigit(uicc, i++);
   mi->imeisv.digittac03 = getImeisvDigit(uicc, i++);
@@ -723,25 +723,25 @@ static int fill_imeisv(FGSMobileIdentity *mi, const uicc_t *uicc)
  * @param identitytype Type of identity to fill
  * @return Encoded identity size in bytes, 0 on failure
  */
-static int nas_fill_5gs_mobile_identity(FGSMobileIdentity *mobile_identity, const nr_ue_nas_t *nas, uint8_t identitytype)
+static int nas_fill_5gs_mobile_identity(fgmm_mobile_identity_t *mobile_identity, const nr_ue_nas_t *nas, uint8_t identitytype)
 {
   switch (identitytype) {
-    case FGS_MOBILE_IDENTITY_SUCI:
+    case FGMM_MOBILE_IDENTITY_SUCI:
       return fill_suci(mobile_identity, nas->uicc);
-    case FGS_MOBILE_IDENTITY_5G_GUTI:
+    case FGMM_MOBILE_IDENTITY_5G_GUTI:
       if (!nas->guti) {
         LOG_W(NAS, "Cannot build Identity Response with 5G-GUTI: UE has no valid GUTI\n");
         return 0;
       }
       return fill_guti(mobile_identity, nas->guti);
-    case FGS_MOBILE_IDENTITY_IMEISV:
+    case FGMM_MOBILE_IDENTITY_IMEISV:
       return fill_imeisv(mobile_identity, nas->uicc);
-    case FGS_MOBILE_IDENTITY_5GS_TMSI:
+    case FGMM_MOBILE_IDENTITY_5G_S_TMSI:
       if (!nas->guti) {
         LOG_W(NAS, "Cannot build Identity Response with 5G-S-TMSI: UE has no valid GUTI\n");
         return 0;
       }
-      return fill_fgstmsi(&mobile_identity->stmsi, nas->guti);
+      return fill_fgstmsi(&mobile_identity->fiveg_s_tmsi, nas->guti);
     default:
       LOG_W(NAS, "Cannot build Identity Response: requested identity type %d is unsupported\n", identitytype);
       return 0;
@@ -931,21 +931,21 @@ nr_ue_nas_t *get_ue_nas_info(module_id_t module_id)
 
 /** @brief Select KSI for outgoing initial NAS message
  * use stored KSI when integrity context exists, else NOT_AVAILABLE. */
-static FGSRegistrationType set_fgs_ksi(nr_ue_nas_t *nas)
+static fgmm_registration_type_t set_fgs_ksi(nr_ue_nas_t *nas)
 {
   if (nas->security_container && nas->security_container->integrity_context && nas->ksi)
     return *nas->ksi & 0x07;
 
-  return FGS_NAS_KEY_SET_IDENTIFIER_NOT_AVAILABLE;
+  return FGMM_NAS_KEY_SET_IDENTIFIER_NOT_AVAILABLE;
 }
 
 /**
  * @brief Set contents of 5GMM capability
  * @note  Currently hardcoded, sending min length only (1 octet)
  */
-static FGMMCapability set_fgmm_capability()
+static fgmm_capability_t set_fgmm_capability()
 {
-  FGMMCapability cap = {0};
+  fgmm_capability_t cap = {0};
   cap.iei = REGISTRATION_REQUEST_5GMM_CAPABILITY_IEI;
   cap.length = 1;
 
@@ -977,7 +977,7 @@ static FGMMCapability set_fgmm_capability()
   return cap;
 }
 
-static FGSRegistrationType set_fgs_registration_type(nr_ue_nas_t *nas)
+static fgmm_registration_type_t set_fgs_registration_type(nr_ue_nas_t *nas)
 {
   if (nas->fiveGMM_state == FGS_REGISTERED && nas->fiveGMM_mode == FGS_IDLE && nas->t3512) {
     // TODO: if the timer expires, do PERIODIC_REGISTRATION_UPDATING
@@ -1026,7 +1026,7 @@ void generateRegistrationRequest(as_nas_info_t *initialNasMsg, nr_ue_nas_t *nas,
   // Plain 5GMM message
   sp.plain.header = set_mm_header(FGS_REGISTRATION_REQUEST, PLAIN_5GS_MSG);
   size += sizeof(sp.plain.header);
-  registration_request_msg *rr = &sp.plain.mm_msg.registration_request;
+  fgmm_registration_request_msg_t *rr = &sp.plain.mm_msg.registration_request;
 
   // 5GMM Registration Type
   rr->fgsregistrationtype = set_fgs_registration_type(nas);
@@ -1037,15 +1037,15 @@ void generateRegistrationRequest(as_nas_info_t *initialNasMsg, nr_ue_nas_t *nas,
     return;
   }
   // NAS Key Set Identifier
-  rr->naskeysetidentifier.tsc = FGS_NAS_KEY_SET_IDENTIFIER_NATIVE;
+  rr->naskeysetidentifier.tsc = FGMM_NAS_KEY_SET_IDENTIFIER_NATIVE;
   rr->naskeysetidentifier.naskeysetidentifier = set_fgs_ksi(nas);
   size += 1;
 
   // 5GMM Mobile Identity
   if(nas->guti){
-    size += fill_guti(&rr->fgsmobileidentity, nas->guti);
+    size += fill_guti(&rr->mobile_identity, nas->guti);
   } else {
-    size += fill_suci(&rr->fgsmobileidentity, nas->uicc);
+    size += fill_suci(&rr->mobile_identity, nas->uicc);
   }
 
   // Security Capability
@@ -1060,7 +1060,7 @@ void generateRegistrationRequest(as_nas_info_t *initialNasMsg, nr_ue_nas_t *nas,
 
   /* Create a copy of the cleartext 5GMM message, add non-cleartext IEs if necessary */
   fgmm_nas_message_plain_t full_mm = sp.plain;
-  registration_request_msg *full_rr = &full_mm.mm_msg.registration_request;
+  fgmm_registration_request_msg_t *full_rr = &full_mm.mm_msg.registration_request;
   int size_nct = size; // non-cleartext size
   bool cleartext_only = true;
   /* 5GMM Capability (non-cleartext IE) - 24.501 8.2.6.3
@@ -1069,7 +1069,7 @@ void generateRegistrationRequest(as_nas_info_t *initialNasMsg, nr_ue_nas_t *nas,
     cleartext_only = false; // The UE needs to send non-cleartext IE
     full_rr->presencemask |= REGISTRATION_REQUEST_5GMM_CAPABILITY_PRESENT;
     full_rr->fgmmcapability = set_fgmm_capability();
-    FGMMCapability *cap = &full_rr->fgmmcapability;
+    fgmm_capability_t *cap = &full_rr->fgmmcapability;
     size_nct += sizeof(cap->length) + sizeof(cap->iei) + cap->length;
   }
 
@@ -1094,7 +1094,7 @@ void generateRegistrationRequest(as_nas_info_t *initialNasMsg, nr_ue_nas_t *nas,
 
     // NAS message container
     if (!cleartext_only) {
-      OctetString *nasmessagecontainercontents = &rr->fgsnasmessagecontainer.nasmessagecontainercontents;
+      OctetString *nasmessagecontainercontents = &rr->nas_message_container.nasmessagecontainercontents;
       nasmessagecontainercontents->value = calloc_or_fail(size_nct, sizeof(*nasmessagecontainercontents->value));
       nasmessagecontainercontents->length = mm_msg_encode(&full_mm, nasmessagecontainercontents->value, size_nct);
       size += (nasmessagecontainercontents->length + 2);
@@ -1150,11 +1150,11 @@ void generateServiceRequest(as_nas_info_t *initialNasMsg, nr_ue_nas_t *nas, bool
   plain.header = set_mm_header(FGS_SERVICE_REQUEST, PLAIN_5GS_MSG);
   size += sizeof(plain.header);
   // Set plain FGMM Service Request
-  fgs_service_request_msg_t *mm_msg = &plain.mm_msg.service_request;
+  fgmm_service_request_msg_t *mm_msg = &plain.mm_msg.service_request;
   // Service Type
   mm_msg->serviceType = SERVICE_TYPE_DATA;
   // NAS key set identifier
-  mm_msg->naskeysetidentifier.tsc = FGS_NAS_KEY_SET_IDENTIFIER_NATIVE;
+  mm_msg->naskeysetidentifier.tsc = FGMM_NAS_KEY_SET_IDENTIFIER_NATIVE;
   mm_msg->naskeysetidentifier.naskeysetidentifier = set_fgs_ksi(nas);
   size += 1;
   // 5G-S-TMSI
@@ -1182,7 +1182,7 @@ void generateServiceRequest(as_nas_info_t *initialNasMsg, nr_ue_nas_t *nas, bool
   /* message encoding */
   if (security_protected) {
     fgmm_nas_msg_security_protected_t sp = {0};
-    FGCNasMessageContainer nas_container = {0};
+    fgmm_nas_message_container_t nas_container = {0};
 
     // Set security protected 5GS NAS message header (see 9.1.1 of 3GPP TS 24.501)
     sp.header.protocol_discriminator = FGS_MOBILITY_MANAGEMENT_MESSAGE;
@@ -1195,7 +1195,7 @@ void generateServiceRequest(as_nas_info_t *initialNasMsg, nr_ue_nas_t *nas, bool
     // in the NAS message container and cipher only that container value before outer integrity.
     if (has_non_cleartext_ies) {
       fgmm_nas_message_plain_t full_sr = plain;
-      fgs_service_request_msg_t *full_mm_msg = &full_sr.mm_msg.service_request;
+      fgmm_service_request_msg_t *full_mm_msg = &full_sr.mm_msg.service_request;
       if (has_uplink_data_status) {
         full_mm_msg->has_uplink_data_status = true;
         memcpy(full_mm_msg->uplink_data_status, uplink_data_status, sizeof(full_mm_msg->uplink_data_status));
@@ -1231,7 +1231,7 @@ void generateServiceRequest(as_nas_info_t *initialNasMsg, nr_ue_nas_t *nas, bool
       stream_compute_encrypt(nas->security_container->ciphering_algorithm, &container_cipher, ciphered_container);
       memcpy(inner_sr, ciphered_container, inner_sr_len);
 
-      mm_msg->fgsnasmessagecontainer = &nas_container;
+      mm_msg->nas_message_container = &nas_container;
       size += inner_sr_len + 3;
     }
 
@@ -1285,8 +1285,8 @@ static void generateIdentityResponse(const nr_ue_nas_t *nas, as_nas_info_t *init
 
   /** Build Identity Response according to requested identity type: if identity
    * is unavailable in UE context (e.g., missing 5G-GUTI), return */
-  fgmm_identity_response_msg *mm_msg = &plain.mm_msg.fgs_identity_response;
-  int identity_size = nas_fill_5gs_mobile_identity(&mm_msg->fgsmobileidentity, nas, identitytype);
+  fgmm_identity_response_msg *mm_msg = &plain.mm_msg.identity_response;
+  int identity_size = nas_fill_5gs_mobile_identity(&mm_msg->mobile_identity, nas, identitytype);
   if (identity_size <= 0)
     return;
   size += identity_size;
@@ -1300,7 +1300,7 @@ static void generateIdentityResponse(const nr_ue_nas_t *nas, as_nas_info_t *init
 static void handle_identity_request(as_nas_info_t *initialNasMsg, nr_ue_nas_t *nas, const byte_array_t buffer)
 {
   fgmm_msg_header_t mm_header = {0};
-  fgs_identity_request_msg_t msg = {0};
+  fgmm_identity_request_msg_t msg = {0};
 
   // Decode plain NAS header
   int decoded = decode_5gmm_msg_header(&mm_header, buffer.buf, buffer.len);
@@ -1312,24 +1312,24 @@ static void handle_identity_request(as_nas_info_t *initialNasMsg, nr_ue_nas_t *n
   byte_array_t payload = {.buf = &buffer.buf[decoded], .len = buffer.len - decoded};
 
   // Decode identity request payload
-  if (decode_fgs_identity_request(&msg, &payload) < 0) {
+  if (decode_fgmm_identity_request(&msg, &payload) < 0) {
     LOG_E(NAS, "Failed to decode Identity Request message\n");
     return;
   }
 
   LOG_I(NAS,
         "Received IDENTITY REQUEST for identity type: %s\n",
-        print_info(msg.fgsmobileidentity, fgs_identity_type_text, sizeofArray(fgs_identity_type_text)));
+        print_info(msg.identity_type, fgmm_mobile_identity_type_text, sizeofArray(fgmm_mobile_identity_type_text)));
 
-  if (mm_header.security_header_type == PLAIN_5GS_MSG && msg.fgsmobileidentity != FGS_MOBILE_IDENTITY_SUCI) {
+  if (mm_header.security_header_type == PLAIN_5GS_MSG && msg.identity_type != FGMM_MOBILE_IDENTITY_SUCI) {
     // TS 24.501, 4.4.4.2: unprotected Identity Request is processable only when the requested identity is SUCI.
-    LOG_E(NAS, "Drop unprotected Identity Request: SUCI required (TS 24.501 4.4.4.2), got %d\n", msg.fgsmobileidentity);
+    LOG_E(NAS, "Drop unprotected Identity Request: SUCI required (TS 24.501 4.4.4.2), got %d\n", msg.identity_type);
     return;
   }
 
-  generateIdentityResponse(nas, initialNasMsg, msg.fgsmobileidentity);
+  generateIdentityResponse(nas, initialNasMsg, msg.identity_type);
   if (initialNasMsg->length <= 0)
-    LOG_W(NAS, "Dropped Identity Response: unable to build Identity Response for identity type %d\n", msg.fgsmobileidentity);
+    LOG_W(NAS, "Dropped Identity Response: unable to build Identity Response for identity type %d\n", msg.identity_type);
 }
 
 static void generateAuthenticationResp(nr_ue_nas_t *nas, as_nas_info_t *initialNasMsg, uint8_t *buf)
@@ -1348,7 +1348,7 @@ static void generateAuthenticationResp(nr_ue_nas_t *nas, as_nas_info_t *initialN
   size += sizeof(plain.header);
 
   // set response parameter
-  fgs_authentication_response_msg *mm_msg = &plain.mm_msg.fgs_auth_response;
+  fgmm_authentication_response_msg_t *mm_msg = &plain.mm_msg.authentication_response;
   mm_msg->authenticationresponseparameter.res = res;
   size += 18;
   // encode the message
@@ -1361,7 +1361,7 @@ static void generateAuthenticationResp(nr_ue_nas_t *nas, as_nas_info_t *initialN
 
 /** @brief Send Authentication Failure message from the UE to the AMF to
  * indicate that authentication of the network has failed */
-static void generateAuthenticationFailure(as_nas_info_t *initialNasMsg, cause_id_t cause)
+static void generateAuthenticationFailure(as_nas_info_t *initialNasMsg, fgmm_cause_t cause)
 {
   int size = sizeof(fgmm_msg_header_t);
   fgmm_nas_message_plain_t plain = {0};
@@ -1370,7 +1370,7 @@ static void generateAuthenticationFailure(as_nas_info_t *initialNasMsg, cause_id
   plain.header = set_mm_header(FGS_AUTHENTICATION_FAILURE, PLAIN_5GS_MSG);
   size += sizeof(plain.header);
   // 5GMM Cause (Mandatory)
-  fgmm_auth_failure_t *mm_msg = &plain.mm_msg.fgmm_auth_failure;
+  fgmm_auth_failure_t *mm_msg = &plain.mm_msg.auth_failure;
   mm_msg->cause = cause;
   size += 1;
   initialNasMsg->nas_data = malloc_or_fail(size * sizeof(*initialNasMsg->nas_data));
@@ -1380,7 +1380,7 @@ static void generateAuthenticationFailure(as_nas_info_t *initialNasMsg, cause_id
 static void handle_fgmm_authentication_request(nr_ue_nas_t *nas, as_nas_info_t *initialNasMsg, byte_array_t *buffer)
 {
   LOG_D(NAS, "Received NAS Authentication Request\n");
-  fgs_authentication_request_t msg = {0};
+  fgmm_authentication_request_t msg = {0};
   int size = 0;
   int decoded = 0;
 
@@ -1392,8 +1392,8 @@ static void handle_fgmm_authentication_request(nr_ue_nas_t *nas, as_nas_info_t *
   }
   size += decoded;
   // NAS key set identifier (Mandatory)
-  if ((decoded = decode_fgs_nas_key_set_identifier(&msg.ngKSI, 0, buffer->buf[decoded])) < 0) {
-    LOG_E(NAS, "decode_fgs_nas_key_set_identifier failure in NAS Authentication Request handling\n");
+  if ((decoded = decode_fgmm_nas_key_set_identifier(&msg.ngKSI, 0, buffer->buf[decoded])) < 0) {
+    LOG_E(NAS, "decode_fgmm_nas_key_set_identifier failure in NAS Authentication Request handling\n");
     return;
   }
   size += decoded;
@@ -1472,14 +1472,14 @@ static void generateSecurityModeComplete(nr_ue_nas_t *nas, as_nas_info_t *initia
   size += sizeof(plain->header);
 
   // Plain 5GMM payload
-  fgs_security_mode_complete_msg *mm_msg = &plain->mm_msg.fgs_security_mode_complete;
-  size += fill_imeisv(&mm_msg->fgsmobileidentity, nas->uicc);
+  fgmm_security_mode_complete_msg_t *mm_msg = &plain->mm_msg.security_mode_complete;
+  size += fill_imeisv(&mm_msg->mobile_identity, nas->uicc);
 
   /* After activating a 5G NAS security context resulting from a security mode control send the full
      NAS Registration Request in the message container IE of the SECURITY MODE COMPLETE message (24.501 4.4.6) */
   as_nas_info_t rr;
   generateRegistrationRequest(&rr, nas, true);
-  FGCNasMessageContainer *container = &mm_msg->fgsnasmessagecontainer;
+  fgmm_nas_message_container_t *container = &mm_msg->nas_message_container;
   container->nasmessagecontainercontents.value = rr.nas_data;
   container->nasmessagecontainercontents.length = rr.length;
   size += (rr.length + 2);
@@ -1529,12 +1529,12 @@ static void generateSecurityModeComplete(nr_ue_nas_t *nas, as_nas_info_t *initia
 
 /** @brief Generates the Security Mode Reject message to be sent by the UE to the AMF
  * to indicate that the corresponding security mode command has been rejected  */
-static void generateSecurityModeReject(nr_ue_nas_t *nas, as_nas_info_t *initialNasMsg, cause_id_t cause)
+static void generateSecurityModeReject(nr_ue_nas_t *nas, as_nas_info_t *initialNasMsg, fgmm_cause_t cause)
 {
   LOG_I(NAS, "Send Security Mode Reject\n");
   fgmm_msg_header_t plain_header = set_mm_header(FGS_SECURITY_MODE_REJECT, PLAIN_5GS_MSG);
   int size = sizeof(plain_header);
-  fgs_security_mode_reject_msg msg = {.cause = cause};
+  fgmm_security_mode_reject_msg_t msg = {.cause = cause};
   size += 1;
 
   /** The UE shall apply the 5G NAS security context in use
@@ -1548,7 +1548,7 @@ static void generateSecurityModeReject(nr_ue_nas_t *nas, as_nas_info_t *initialN
     sp.header.sequence_number = nas->security.nas_count_ul & 0xff;
     size += sizeof(sp.header);
     sp.plain.header = plain_header;
-    sp.plain.mm_msg.fgs_security_mode_reject = msg;
+    sp.plain.mm_msg.security_mode_reject = msg;
     // Security protected header encoding
     int security_header_len = nas_protected_security_header_encode(initialNasMsg->nas_data, &sp.header, size);
     initialNasMsg->length =
@@ -1582,7 +1582,7 @@ static void generateSecurityModeReject(nr_ue_nas_t *nas, as_nas_info_t *initialN
   } else {
     fgmm_nas_message_plain_t plain = {0};
     plain.header = plain_header;
-    plain.mm_msg.fgs_security_mode_reject = msg;
+    plain.mm_msg.security_mode_reject = msg;
     // encode the message
     initialNasMsg->nas_data = malloc_or_fail(size);
     initialNasMsg->length = mm_msg_encode(&plain, initialNasMsg->nas_data, size);
@@ -1686,7 +1686,7 @@ static void handle_security_mode_command(nr_ue_nas_t *nas, as_nas_info_t *initia
 
 static void generateRegistrationComplete(nr_ue_nas_t *nas,
                                          as_nas_info_t *initialNasMsg,
-                                         SORTransparentContainer *sortransparentcontainer)
+                                         fgmm_sor_transparent_container_t *sortransparentcontainer)
 {
   int length = 0;
   nas_stream_cipher_t stream_cipher;
@@ -1703,7 +1703,7 @@ static void generateRegistrationComplete(nr_ue_nas_t *nas,
   sp.plain.header = set_mm_header(FGS_REGISTRATION_COMPLETE, PLAIN_5GS_MSG);
   length += sizeof(sp.plain.header);
 
-  registration_complete_msg *mm_msg = &sp.plain.mm_msg.registration_complete;
+  fgmm_registration_complete_msg_t *mm_msg = &sp.plain.mm_msg.registration_complete;
   if (sortransparentcontainer) {
     mm_msg->sortransparentcontainer = sortransparentcontainer;
     length += sortransparentcontainer->sortransparentcontainercontents.length;
@@ -1725,7 +1725,7 @@ static void generateRegistrationComplete(nr_ue_nas_t *nas,
     return;
   }
 
-  encode_registration_complete(mm_msg, initialNasMsg->nas_data + encoded, length - encoded);
+  encode_fgmm_registration_complete(mm_msg, initialNasMsg->nas_data + encoded, length - encoded);
 
   /* ciphering */
   uint8_t buf[initialNasMsg->length - 7];
@@ -1834,7 +1834,7 @@ static int capture_ipv6_addr(const uint8_t *addr, char *ip, size_t len)
  * @brief Process PDU Session Address in PDU Session Establishment Accept message
  *        and configure the tun interface
  */
-static void process_pdu_session_addr(pdu_session_establishment_accept_msg_t *msg, int pdu_session_id, nas_ue_pdu_tun_t *t)
+static void process_pdu_session_addr(fgsm_pdu_session_establishment_accept_msg_t *msg, int pdu_session_id, nas_ue_pdu_tun_t *t)
 {
   uint8_t *addr = msg->pdu_addr_ie.pdu_addr_oct;
   AssertFatal(pdu_session_id > 0 && pdu_session_id < MAX_NUM_PSI, "invalid PDU session ID %d\n", pdu_session_id);
@@ -1915,7 +1915,9 @@ static void send_nas_tun_req_action(nr_ue_nas_t *nas, nas_tun_req_action_t actio
 /**
  * @brief Return the PDU session config for matching PDU session ID and type
  */
-static const pdu_session_config_t *get_pdu_session_config(const uicc_t *uicc, int id, const pdu_session_establishment_accept_msg_t *msg)
+static const pdu_session_config_t *get_pdu_session_config(const uicc_t *uicc,
+                                                          int id,
+                                                          const fgsm_pdu_session_establishment_accept_msg_t *msg)
 {
   for (int idx = 0; idx < uicc->n_pdu_sessions; ++idx) {
     const pdu_session_config_t *pdu = &uicc->pdu_sessions[idx];
@@ -1932,7 +1934,7 @@ static const pdu_session_config_t *get_pdu_session_config(const uicc_t *uicc, in
  */
 static void handle_pdu_session_accept(nr_ue_nas_t *nas, uint8_t *pdu_buffer, uint32_t msg_length)
 {
-  pdu_session_establishment_accept_msg_t msg = {0};
+  fgsm_pdu_session_establishment_accept_msg_t msg = {0};
   int size = 0;
   int decoded = 0;
 
@@ -1968,8 +1970,8 @@ static void handle_pdu_session_accept(nr_ue_nas_t *nas, uint8_t *pdu_buffer, uin
   size += decoded;
 
   // decode PDU Session Establishment Accept
-  if (!decode_pdu_session_establishment_accept_msg(&msg, pdu_buffer + size, msg_length)) {
-    LOG_E(NAS, "decode_pdu_session_establishment_accept_msg failure\n");
+  if (!decode_fgsm_pdu_session_establishment_accept(&msg, pdu_buffer + size, msg_length)) {
+    LOG_E(NAS, "decode_fgsm_pdu_session_establishment_accept failure\n");
     return;
   }
 
@@ -2041,12 +2043,12 @@ static void generatePduSessionModificationComplete(nr_ue_nas_t *nas,
   // Setup PDU session modification complete message
   uint16_t req_length = 4;
   uint8_t *req_buffer = malloc_or_fail(req_length);
-  pdu_session_modification_complete_msg pdu_session_mod_complete;
+  fgsm_pdu_session_modification_complete_msg_t pdu_session_mod_complete;
   pdu_session_mod_complete.protocoldiscriminator = FGS_SESSION_MANAGEMENT_MESSAGE;
   pdu_session_mod_complete.pdusessionid = pdu_session_id;
   pdu_session_mod_complete.pti = pti;
   pdu_session_mod_complete.pdusessionmodificationcompletemsgtype = FGS_PDU_SESSION_MODIFICATION_COMPLETE;
-  encode_pdu_session_modification_complete(&pdu_session_mod_complete, req_buffer, req_length);
+  encode_fgsm_pdu_session_modification_complete(&pdu_session_mod_complete, req_buffer, req_length);
 
   nas_stream_cipher_t stream_cipher = {0};
   uint8_t mac[NAS_INTEGRITY_SIZE];
@@ -2067,7 +2069,7 @@ static void generatePduSessionModificationComplete(nr_ue_nas_t *nas,
   plain->header = set_mm_header(FGS_UPLINK_NAS_TRANSPORT, PLAIN_5GS_MSG);
   size += sizeof(plain->header);
 
-  fgs_uplink_nas_transport_msg *mm_msg = &plain->mm_msg.uplink_nas_transport;
+  fgmm_uplink_nas_transport_msg_t *mm_msg = &plain->mm_msg.uplink_nas_transport;
   mm_msg->payloadcontainertype.type = 1;
   size += 1;
   mm_msg->fgspayloadcontainer.payloadcontainercontents.length = req_length;
@@ -2118,7 +2120,7 @@ static void generatePduSessionModificationComplete(nr_ue_nas_t *nas,
  */
 static void handle_pdu_session_modification_command(nr_ue_nas_t *nas, uint8_t *pdu_buffer, uint32_t msg_length)
 {
-  pdu_session_modification_command_msg_t msg = {0};
+  fgsm_pdu_session_modification_command_msg_t msg = {0};
   int size = 0;
   int decoded = 0;
 
@@ -2159,8 +2161,8 @@ static void handle_pdu_session_modification_command(nr_ue_nas_t *nas, uint8_t *p
     return;
   }
   uint32_t msg_body_len = iei_len - decoded;
-  if (decode_pdu_session_modification_command(&msg, pdu_buffer + size, msg_body_len) < 0) {
-    LOG_E(NAS, "decode_pdu_session_modification_command failure\n");
+  if (decode_fgsm_pdu_session_modification_command(&msg, pdu_buffer + size, msg_body_len) < 0) {
+    LOG_E(NAS, "decode_fgsm_pdu_session_modification_command failure\n");
     return;
   }
 
@@ -2325,13 +2327,13 @@ static void generateDeregistrationRequest(nr_ue_nas_t *nas, as_nas_info_t *initi
   size += sizeof(sp_msg.plain.header);
 
   // Plain 5GMM
-  fgs_deregistration_request_ue_originating_msg *mm_msg = &sp_msg.plain.mm_msg.fgs_deregistration_request_ue_originating;
+  fgmm_deregistration_request_ue_originating_msg_t *mm_msg = &sp_msg.plain.mm_msg.deregistration_request_ue_originating;
   mm_msg->deregistrationtype.switchoff = NORMAL_DEREGISTRATION; // note: in case this is changed to SWITCH_OFF, handle in unprotected_allowed
   mm_msg->deregistrationtype.reregistration_required = REREGISTRATION_NOT_REQUIRED;
   mm_msg->deregistrationtype.access_type = TGPP_ACCESS;
   mm_msg->naskeysetidentifier.naskeysetidentifier = 1;
   size += 1;
-  size += fill_guti(&mm_msg->fgsmobileidentity, nas->guti);
+  size += fill_guti(&mm_msg->mobile_identity, nas->guti);
 
   // encode the message
   initialNasMsg->nas_data = calloc_or_fail(size, sizeof(*initialNasMsg->nas_data));
@@ -2382,14 +2384,14 @@ static void generatePduSessionEstablishRequest(nr_ue_nas_t *nas, as_nas_info_t *
   // setup pdu session establishment request
   uint16_t req_length = 7;
   uint8_t *req_buffer = malloc(req_length);
-  pdu_session_establishment_request_msg pdu_session_establish;
+  fgsm_pdu_session_establishment_request_msg_t pdu_session_establish;
   pdu_session_establish.protocoldiscriminator = FGS_SESSION_MANAGEMENT_MESSAGE;
   pdu_session_establish.pdusessionid = pdu_req->pdusession_id;
   pdu_session_establish.pti = 1;
   pdu_session_establish.pdusessionestblishmsgtype = FGS_PDU_SESSION_ESTABLISHMENT_REQ;
   pdu_session_establish.maxdatarate = 0xffff;
   pdu_session_establish.pdusessiontype = pdu_req->pdusession_type;
-  encode_pdu_session_establishment_request(&pdu_session_establish, req_buffer);
+  encode_fgsm_pdu_session_establishment_request(&pdu_session_establish, req_buffer);
 
   nas_stream_cipher_t stream_cipher;
   uint8_t mac[NAS_INTEGRITY_SIZE];
@@ -2410,7 +2412,7 @@ static void generatePduSessionEstablishRequest(nr_ue_nas_t *nas, as_nas_info_t *
   plain->header = set_mm_header(FGS_UPLINK_NAS_TRANSPORT, PLAIN_5GS_MSG);
   size += sizeof(plain->header);
 
-  fgs_uplink_nas_transport_msg *mm_msg = &plain->mm_msg.uplink_nas_transport;
+  fgmm_uplink_nas_transport_msg_t *mm_msg = &plain->mm_msg.uplink_nas_transport;
   mm_msg->payloadcontainertype.iei = 0;
   mm_msg->payloadcontainertype.type = 1;
   size += 1;
@@ -2540,7 +2542,7 @@ static void send_nas_detach_req(nr_ue_nas_t *nas, bool wait_release)
   itti_send_msg_to_task(TASK_RRC_NRUE, nas->UE_id, msg);
 }
 
-static void send_nas_5gmm_ind(instance_t instance, const Guti5GSMobileIdentity_t *guti)
+static void send_nas_5gmm_ind(instance_t instance, const fgmm_guti_mobile_identity_t *guti)
 {
   MessageDef *msg = itti_alloc_new_message(TASK_NAS_NRUE, 0, NAS_5GMM_IND);
   nas_5gmm_ind_t *ind = &NAS_5GMM_IND(msg);
@@ -2589,9 +2591,9 @@ void *nas_nrue_task(void *args_p)
   }
 }
 
-static void process_guti(Guti5GSMobileIdentity_t *guti, nr_ue_nas_t *nas)
+static void process_guti(fgmm_guti_mobile_identity_t *guti, nr_ue_nas_t *nas)
 {
-  AssertFatal(guti->typeofidentity == FGS_MOBILE_IDENTITY_5G_GUTI,
+  AssertFatal(guti->typeofidentity == FGMM_MOBILE_IDENTITY_5G_GUTI,
               "registration accept 5GS Mobile Identity is not GUTI, but %d\n",
               guti->typeofidentity);
   nas->guti = malloc_or_fail(sizeof(*nas->guti));
@@ -2600,7 +2602,7 @@ static void process_guti(Guti5GSMobileIdentity_t *guti, nr_ue_nas_t *nas)
 
 static void handle_registration_accept(nr_ue_nas_t *nas, const uint8_t *pdu_buffer, uint32_t msg_length)
 {
-  registration_accept_msg msg = {0};
+  fgmm_registration_accept_msg_t msg = {0};
   fgs_nas_message_security_header_t sp_header = {0};
   const uint8_t *end = pdu_buffer + msg_length;
   // security protected header
@@ -2623,7 +2625,7 @@ static void handle_registration_accept(nr_ue_nas_t *nas, const uint8_t *pdu_buff
   pdu_buffer += decoded;
   // plain payload
   const byte_array_t ba = {.buf = (uint8_t *)pdu_buffer, .len = end - pdu_buffer};
-  if ((decoded = decode_registration_accept(&msg, ba)) < 0) {
+  if ((decoded = decode_fgmm_registration_accept(&msg, ba)) < 0) {
     LOG_E(NAS, "Failed to decode NAS Registration Accept\n");
     return;
   }
@@ -2764,8 +2766,8 @@ static void handle_service_accept(nr_ue_nas_t *nas, const byte_array_t *buffer)
   /** TS 24.501 §5.6.1.4: SERVICE ACCEPT - successful service request,
    * exit 5GMM-SERVICE-REQUEST-INITIATED, enter 5GMM-REGISTERED (§5.1.3.2.1.2.6). */
   nas->fiveGMM_state = FGS_REGISTERED;
-  fgs_service_accept_msg_t msg = {0};
-  decode_fgs_service_accept(&msg, buffer);
+  fgmm_service_accept_msg_t msg = {0};
+  decode_fgmm_service_accept(&msg, buffer);
   // Extract timer t3448 in seconds (optional IE)
   nas->t3448 = process_gprs_timer(msg.t3448);
   // Extract possible reactivation errors
@@ -2803,8 +2805,8 @@ static void handle_service_reject(nr_ue_nas_t *nas, const byte_array_t *buffer)
   }
   pdu += decoded;
   const byte_array_t ba = {.buf = pdu, .len = end - pdu};
-  fgs_service_reject_msg_t msg = {0};
-  if (decode_fgs_service_reject(&msg, &ba) < 0) {
+  fgmm_service_reject_msg_t msg = {0};
+  if (decode_fgmm_service_reject(&msg, &ba) < 0) {
     LOG_E(NAS, "Service Reject: failed to decode NAS message body\n");
     return;
   }
@@ -2832,7 +2834,7 @@ static void handle_registration_reject(nr_ue_nas_t *nas, const byte_array_t *buf
     return; // already in termination procedure, ignore registration reject
   }
 
-  fgs_registration_reject_msg_t msg = {0};
+  fgmm_registration_reject_msg_t msg = {0};
 
   if (buffer->len < sizeof(fgmm_msg_header_t)) {
     LOG_E(NAS, "Failed to extract Registration Reject message body: buffer length too short\n");
@@ -2866,14 +2868,14 @@ static void handle_registration_reject(nr_ue_nas_t *nas, const byte_array_t *buf
   pdu_buffer += decoded;
 
   const byte_array_t ba = {.buf = (uint8_t *)pdu_buffer, .len = end - pdu_buffer};
-  if (decode_fgs_registration_reject(&msg, &ba) < 0) {
+  if (decode_fgmm_registration_reject(&msg, &ba) < 0) {
     LOG_E(NAS, "Registration Reject: failed to decode NAS message body\n");
-    free_fgs_registration_reject(&msg);
+    free_fgmm_registration_reject(&msg);
     return;
   }
 
   LOG_E(NAS, "Received Registration Reject cause: %s\n", print_info(msg.cause, fgmm_cause_s, sizeofArray(fgmm_cause_s)));
-  free_fgs_registration_reject(&msg);
+  free_fgmm_registration_reject(&msg);
   nas->fiveGMM_state = FGS_DEREGISTERED;
   nas->termination_procedure = true;
   send_nas_detach_req(nas, false);

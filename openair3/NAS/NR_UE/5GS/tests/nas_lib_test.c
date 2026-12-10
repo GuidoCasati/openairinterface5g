@@ -36,7 +36,7 @@ configmodule_interface_t *uniqCfg = NULL;
 static void test_regression_registration_accept(void)
 {
   // Registration Accept message
-  registration_accept_msg orig = {
+  fgmm_registration_accept_msg_t orig = {
       .guti = malloc_or_fail(sizeof(*orig.guti)),
       .result = 0x01,
       .nas_allowed_nssai[0].sst = 0x01,
@@ -49,7 +49,7 @@ static void test_regression_registration_accept(void)
       .num_configured_slices = 3,
   };
 
-  orig.guti->guti.typeofidentity = FGS_MOBILE_IDENTITY_5G_GUTI;
+  orig.guti->guti.typeofidentity = FGMM_MOBILE_IDENTITY_5G_GUTI;
   orig.guti->guti.amfpointer = 0x01;
   orig.guti->guti.amfregionid = 0x02;
   orig.guti->guti.amfsetid = 0x01;
@@ -72,10 +72,10 @@ static void test_regression_registration_accept(void)
 
   // Decode NAS Registration Accept
   int encoded_length;
-  registration_accept_msg decoded = {0};
+  fgmm_registration_accept_msg_t decoded = {0};
   byte_array_t ba = {.buf = cn5g_msg, .len = sizeof(cn5g_msg)};
-  encoded_length = decode_registration_accept(&decoded, ba);
-  AssertFatal(encoded_length >= 0, "encode_fgs_service_request() failed\n");
+  encoded_length = decode_fgmm_registration_accept(&decoded, ba);
+  AssertFatal(encoded_length >= 0, "encode_fgmm_service_request() failed\n");
 
   // Compare the raw encoded buffer with expected encoded data
   bool ret = eq_fgmm_registration_accept(&orig, &decoded);
@@ -87,20 +87,20 @@ static void test_regression_registration_accept(void)
 
   // The same message cut inside the 5G-GUTI IE (cn5g_msg[2] to [15]) is rejected
   for (size_t len = 3; len < 16; len++) {
-    registration_accept_msg truncated = {0};
+    fgmm_registration_accept_msg_t truncated = {0};
     byte_array_t ba_truncated = {.buf = cn5g_msg, .len = len};
-    int ret = decode_registration_accept(&truncated, ba_truncated);
-    AssertFatal(ret < 0, "decode_registration_accept() accepted the message cut to %zu octets\n", len);
+    int ret = decode_fgmm_registration_accept(&truncated, ba_truncated);
+    AssertFatal(ret < 0, "decode_fgmm_registration_accept() accepted the message cut to %zu octets\n", len);
     free_fgmm_registration_accept(&truncated);
   }
 
   // A 5G-GUTI IE carrying another type of identity (here SUCI) is rejected
   uint8_t not_guti[sizeof(cn5g_msg)];
   memcpy(not_guti, cn5g_msg, sizeof(not_guti));
-  not_guti[5] = (not_guti[5] & ~0x07) | FGS_MOBILE_IDENTITY_SUCI;
-  registration_accept_msg wrong_type = {0};
-  int dec = decode_registration_accept(&wrong_type, (byte_array_t){.buf = not_guti, .len = sizeof(not_guti)});
-  AssertFatal(dec < 0, "decode_registration_accept() accepted a 5G-GUTI IE with type of identity SUCI\n");
+  not_guti[5] = (not_guti[5] & ~0x07) | FGMM_MOBILE_IDENTITY_SUCI;
+  fgmm_registration_accept_msg_t wrong_type = {0};
+  int dec = decode_fgmm_registration_accept(&wrong_type, (byte_array_t){.buf = not_guti, .len = sizeof(not_guti)});
+  AssertFatal(dec < 0, "decode_fgmm_registration_accept() accepted a 5G-GUTI IE with type of identity SUCI\n");
   free_fgmm_registration_accept(&wrong_type);
 }
 
@@ -114,12 +114,12 @@ static void test_service_request(void)
   uint16_t amf_pointer = 0x34;
   uint32_t tmsi = 0x56789ABC;
   uint8_t container_data[] = {0xde, 0xad, 0xbe};
-  fgs_service_request_msg_t original_msg = {
-      .naskeysetidentifier = {.tsc = FGS_NAS_KEY_SET_IDENTIFIER_NATIVE,
-                              .naskeysetidentifier = FGS_NAS_KEY_SET_IDENTIFIER_NOT_AVAILABLE},
+  fgmm_service_request_msg_t original_msg = {
+      .naskeysetidentifier = {.tsc = FGMM_NAS_KEY_SET_IDENTIFIER_NATIVE,
+                              .naskeysetidentifier = FGMM_NAS_KEY_SET_IDENTIFIER_NOT_AVAILABLE},
       .serviceType = SERVICE_TYPE_DATA,
       .fiveg_s_tmsi = {.digit1 = DIGIT1,
-                       .typeofidentity = FGS_MOBILE_IDENTITY_5GS_TMSI,
+                       .typeofidentity = FGMM_MOBILE_IDENTITY_5G_S_TMSI,
                        .amfsetid = amf_set_id,
                        .amfpointer = amf_pointer,
                        .tmsi = tmsi},
@@ -127,10 +127,10 @@ static void test_service_request(void)
       .uplink_data_status = {[2] = PDU_SESSION_ACTIVE},
       .has_pdu_session_status = true,
       .pdu_session_status = {[2] = PDU_SESSION_ACTIVE, [4] = PDU_SESSION_ACTIVE},
-      .fgsnasmessagecontainer = NULL};
+      .nas_message_container = NULL};
 
-  original_msg.fgsnasmessagecontainer = calloc_or_fail(1, sizeof(*original_msg.fgsnasmessagecontainer));
-  FGCNasMessageContainer *nas_container = original_msg.fgsnasmessagecontainer;
+  original_msg.nas_message_container = calloc_or_fail(1, sizeof(*original_msg.nas_message_container));
+  fgmm_nas_message_container_t *nas_container = original_msg.nas_message_container;
   OctetString *nas_container_contents = &nas_container->nasmessagecontainercontents;
   nas_container_contents->value = calloc_or_fail(sizeof(container_data), sizeof(*nas_container_contents->value));
   memcpy(nas_container_contents->value, container_data, sizeof(container_data));
@@ -154,7 +154,7 @@ static void test_service_request(void)
                                      0x02,
                                      0x14,
                                      0x00,
-                                     IEI_FGS_NAS_MESSAGE_CONTAINER,
+                                     IEI_FGMM_NAS_MESSAGE_CONTAINER,
                                      0x00,
                                      0x03,
                                      0xde,
@@ -170,23 +170,23 @@ static void test_service_request(void)
   memset(buffer, 0, sizeof(buffer));
 
   // Encode NAS Service Request
-  int encoded_length = encode_fgs_service_request(buffer, &original_msg, sizeof(buffer));
-  AssertFatal(encoded_length >= 0, "encode_fgs_service_request() failed\n");
+  int encoded_length = encode_fgmm_service_request(buffer, &original_msg, sizeof(buffer));
+  AssertFatal(encoded_length >= 0, "encode_fgmm_service_request() failed\n");
   AssertFatal(encoded_length == encoded_service_request_len, "Unexpected encoded SERVICE REQUEST length\n");
 
   // Compare the raw encoded buffer with expected encoded data, excluding the skipped optional IE.
   AssertFatal(memcmp(buffer, expected_encoded_data, encoded_length) == 0, "Encoding mismatch!\n");
 
   // Decode NAS Service Request
-  fgs_service_request_msg_t decoded_service_request = {0};
-  int decoded_length = decode_fgs_service_request(&decoded_service_request, expected_encoded_data, sizeof(expected_encoded_data));
-  AssertFatal(decoded_length == sizeof(expected_encoded_data), "decode_fgs_service_request() failed\n");
+  fgmm_service_request_msg_t decoded_service_request = {0};
+  int decoded_length = decode_fgmm_service_request(&decoded_service_request, expected_encoded_data, sizeof(expected_encoded_data));
+  AssertFatal(decoded_length == sizeof(expected_encoded_data), "decode_fgmm_service_request() failed\n");
 
   // Compare original and decoded messages
-  AssertFatal(eq_fgs_service_request(&original_msg, &decoded_service_request),
+  AssertFatal(eq_fgmm_service_request(&original_msg, &decoded_service_request),
               "test_service_request() failed: original and decoded messages do not match\n");
-  free_fgs_service_request(&decoded_service_request);
-  free_fgs_service_request(&original_msg);
+  free_fgmm_service_request(&decoded_service_request);
+  free_fgmm_service_request(&original_msg);
 
   // Each bitmap keeps its first occurrence, even if that occurrence is malformed.
   // clang-format off
@@ -196,22 +196,22 @@ static void test_service_request(void)
       IEI_UPLINK_DATA_STATUS, 2, 0x10, 0x00, // Repeat with PSI 4
       IEI_PDU_SESSION_STATUS, 1, 0x10, // Malformed status
       IEI_PDU_SESSION_STATUS, 2, 0x10, 0x00, // Repeat with PSI 4
-      IEI_FGS_NAS_MESSAGE_CONTAINER, 0, 3, 0xde, 0xad, 0xbe,
+      IEI_FGMM_NAS_MESSAGE_CONTAINER, 0, 3, 0xde, 0xad, 0xbe,
   };
   // clang-format on
   const uint8_t uplink_status[MAX_NUM_PSI] = {[2] = PDU_SESSION_ACTIVE, [15] = PDU_SESSION_ACTIVE};
-  fgs_service_request_msg_t dec_duplicate = {0};
-  AssertFatal(decode_fgs_service_request(&dec_duplicate, duplicate_enc, sizeof(duplicate_enc)) == sizeof(duplicate_enc),
+  fgmm_service_request_msg_t dec_duplicate = {0};
+  AssertFatal(decode_fgmm_service_request(&dec_duplicate, duplicate_enc, sizeof(duplicate_enc)) == sizeof(duplicate_enc),
               "Service Request: duplicate bitmap length mismatch\n");
   AssertFatal(!dec_duplicate.has_pdu_session_status, "Service Request: malformed first PDU session status must remain absent\n");
   AssertFatal(
       dec_duplicate.has_uplink_data_status && memcmp(dec_duplicate.uplink_data_status, uplink_status, sizeof(uplink_status)) == 0,
       "Service Request: first uplink data status mismatch\n");
-  AssertFatal(dec_duplicate.fgsnasmessagecontainer, "Service Request: missing NAS message container after duplicate bitmaps\n");
-  const OctetString *contents = &dec_duplicate.fgsnasmessagecontainer->nasmessagecontainercontents;
+  AssertFatal(dec_duplicate.nas_message_container, "Service Request: missing NAS message container after duplicate bitmaps\n");
+  const OctetString *contents = &dec_duplicate.nas_message_container->nasmessagecontainercontents;
   AssertFatal(contents->length == sizeof(container_data) && memcmp(contents->value, container_data, sizeof(container_data)) == 0,
               "Service Request: NAS message container mismatch\n");
-  free_fgs_service_request(&dec_duplicate);
+  free_fgmm_service_request(&dec_duplicate);
 }
 
 /**
@@ -220,7 +220,7 @@ static void test_service_request(void)
 static void test_service_accept(void)
 {
   // Dummy NAS Service Accept message
-  fgs_service_accept_msg_t orig = {
+  fgmm_service_accept_msg_t orig = {
       .has_psi_status = true,
       .has_psi_res = true,
       .num_errors = 1,
@@ -247,43 +247,43 @@ static void test_service_accept(void)
   byte_array_t buffer = {.buf = &buf[0], .len = sizeof(expected_enc)};
 
   // Encode NAS Service Accept
-  int encoded_length = encode_fgs_service_accept(&buffer, &orig);
-  AssertFatal(encoded_length == sizeofArray(expected_enc), "encode_fgs_service_accept() failed\n");
+  int encoded_length = encode_fgmm_service_accept(&buffer, &orig);
+  AssertFatal(encoded_length == sizeofArray(expected_enc), "encode_fgmm_service_accept() failed\n");
 
   // Compare the raw encoded buffer with expected encoded data
   AssertFatal(memcmp(buffer.buf, expected_enc, buffer.len) == 0, "Encoding mismatch!\n");
 
   // Decode NAS Service Accept
-  fgs_service_accept_msg_t dec = {0};
-  int decoded_length = decode_fgs_service_accept(&dec, &buffer);
-  AssertFatal(decoded_length >= 0, "decode_fgs_service_accept() failed\n");
+  fgmm_service_accept_msg_t dec = {0};
+  int decoded_length = decode_fgmm_service_accept(&dec, &buffer);
+  AssertFatal(decoded_length >= 0, "decode_fgmm_service_accept() failed\n");
 
   // Compare original and decoded messages
-  AssertFatal(eq_service_accept(&orig, &dec), "test_service_accept() failed: original and decoded messages do not match\n");
-  free_fgs_service_accept(&dec);
-  free_fgs_service_accept(&orig);
+  AssertFatal(eq_fgmm_service_accept(&orig, &dec), "test_service_accept() failed: original and decoded messages do not match\n");
+  free_fgmm_service_accept(&dec);
+  free_fgmm_service_accept(&orig);
 
   // The same message cut inside the PDU session reactivation result error cause IE (expected_enc[8] to [12])
   // or the T3448 value IE (expected_enc[13] to [15]) is rejected
   const size_t truncated_len[] = {9, 10, 11, 12, 14, 15};
   for (size_t i = 0; i < sizeofArray(truncated_len); i++) {
     byte_array_t truncated = {.buf = expected_enc, .len = truncated_len[i]};
-    fgs_service_accept_msg_t dec_truncated = {0};
-    AssertFatal(decode_fgs_service_accept(&dec_truncated, &truncated) < 0,
-                "decode_fgs_service_accept() accepted the message cut to %zu octets\n",
+    fgmm_service_accept_msg_t dec_truncated = {0};
+    AssertFatal(decode_fgmm_service_accept(&dec_truncated, &truncated) < 0,
+                "decode_fgmm_service_accept() accepted the message cut to %zu octets\n",
                 truncated_len[i]);
-    free_fgs_service_accept(&dec_truncated);
+    free_fgmm_service_accept(&dec_truncated);
   }
 
-  // EAP message IE, which encode_fgs_service_accept() doesn't encode
+  // EAP message IE, which encode_fgmm_service_accept() doesn't encode
   const uint8_t eap[] = {0x01, 0x02, 0x00, 0x04};
   uint8_t eap_enc[] = {IEI_EAPMSG, 0x00, 0x04, 0x01, 0x02, 0x00, 0x04};
   byte_array_t eap_ba = {.buf = eap_enc, .len = sizeof(eap_enc)};
-  fgs_service_accept_msg_t dec_eap = {0};
-  AssertFatal(decode_fgs_service_accept(&dec_eap, &eap_ba) == sizeof(eap_enc), "decode_fgs_service_accept() failed\n");
+  fgmm_service_accept_msg_t dec_eap = {0};
+  AssertFatal(decode_fgmm_service_accept(&dec_eap, &eap_ba) == sizeof(eap_enc), "decode_fgmm_service_accept() failed\n");
   AssertFatal(dec_eap.eap_msg.len == sizeof(eap) && memcmp(dec_eap.eap_msg.buf, eap, sizeof(eap)) == 0,
               "Service Accept: EAP message mismatch\n");
-  free_fgs_service_accept(&dec_eap);
+  free_fgmm_service_accept(&dec_eap);
 
   // A malformed first reactivation result stays absent, while a later malformed status leaves the first status intact.
   // clang-format off
@@ -297,22 +297,22 @@ static void test_service_accept(void)
   // clang-format on
   const uint8_t status[MAX_NUM_PSI] = {[1] = PDU_SESSION_ACTIVE, [15] = PDU_SESSION_ACTIVE};
   byte_array_t duplicate = {.buf = duplicate_enc, .len = sizeof(duplicate_enc)};
-  fgs_service_accept_msg_t dec_duplicate = {0};
-  AssertFatal(decode_fgs_service_accept(&dec_duplicate, &duplicate) == sizeof(duplicate_enc),
+  fgmm_service_accept_msg_t dec_duplicate = {0};
+  AssertFatal(decode_fgmm_service_accept(&dec_duplicate, &duplicate) == sizeof(duplicate_enc),
               "Service Accept: duplicate bitmap length mismatch\n");
   AssertFatal(!dec_duplicate.has_psi_res, "Service Accept: malformed first reactivation result must remain absent\n");
   AssertFatal(dec_duplicate.has_psi_status && memcmp(dec_duplicate.psi_status, status, sizeof(status)) == 0,
               "Service Accept: first PDU session status mismatch\n");
   AssertFatal(dec_duplicate.t3448 && dec_duplicate.t3448->unit == ONE_MINUTE && dec_duplicate.t3448->value == 1,
               "Service Accept: T3448 mismatch after duplicate bitmaps\n");
-  free_fgs_service_accept(&dec_duplicate);
+  free_fgmm_service_accept(&dec_duplicate);
 }
 
 /** @brief Test NAS Service Reject enc/dec */
 static void test_service_reject(void)
 {
   // Dummy NAS Service Reject message
-  fgs_service_reject_msg_t orig = {
+  fgmm_service_reject_msg_t orig = {
       .cause = Illegal_UE,
       .has_psi_status = true,
       .t3446 = malloc_or_fail(sizeof(*orig.t3446)),
@@ -333,61 +333,64 @@ static void test_service_reject(void)
   byte_array_t buffer = {.buf = &buf[0], .len = sizeof(expected_enc)};
 
   // Encode NAS Service Reject
-  int encoded_length = encode_fgs_service_reject(&buffer, &orig);
-  AssertFatal(encoded_length == sizeofArray(expected_enc), "encode_fgs_service_reject() failed: %d != %ld\n", encoded_length, sizeofArray(expected_enc));
+  int encoded_length = encode_fgmm_service_reject(&buffer, &orig);
+  AssertFatal(encoded_length == sizeofArray(expected_enc),
+              "encode_fgmm_service_reject() failed: %d != %ld\n",
+              encoded_length,
+              sizeofArray(expected_enc));
 
   // Compare the raw encoded buffer with expected encoded data
   AssertFatal(memcmp(buffer.buf, expected_enc, buffer.len) == 0, "Encoding mismatch!\n");
 
   // Decode NAS Service Reject
-  fgs_service_reject_msg_t dec = {0};
-  int decoded_length = decode_fgs_service_reject(&dec, &buffer);
-  AssertFatal(decoded_length >= 0, "decode_fgs_service_reject() failed\n");
+  fgmm_service_reject_msg_t dec = {0};
+  int decoded_length = decode_fgmm_service_reject(&dec, &buffer);
+  AssertFatal(decoded_length >= 0, "decode_fgmm_service_reject() failed\n");
 
   // Compare original and decoded messages
-  AssertFatal(eq_service_reject(&orig, &dec), "test_service_reject() failed: original and decoded messages do not match\n");
-  free_fgs_service_reject(&dec);
-  free_fgs_service_reject(&orig);
+  AssertFatal(eq_fgmm_service_reject(&orig, &dec), "test_service_reject() failed: original and decoded messages do not match\n");
+  free_fgmm_service_reject(&dec);
+  free_fgmm_service_reject(&orig);
 
   // The same message cut inside the T3346 value IE (expected_enc[5] to [7]) or the T3448 value IE (expected_enc[8] to [10])
   // is rejected
   const size_t truncated_len[] = {6, 7, 9, 10};
   for (size_t i = 0; i < sizeofArray(truncated_len); i++) {
     byte_array_t truncated = {.buf = expected_enc, .len = truncated_len[i]};
-    fgs_service_reject_msg_t dec_truncated = {0};
-    AssertFatal(decode_fgs_service_reject(&dec_truncated, &truncated) < 0,
-                "decode_fgs_service_reject() accepted the message cut to %zu octets\n",
+    fgmm_service_reject_msg_t dec_truncated = {0};
+    AssertFatal(decode_fgmm_service_reject(&dec_truncated, &truncated) < 0,
+                "decode_fgmm_service_reject() accepted the message cut to %zu octets\n",
                 truncated_len[i]);
-    free_fgs_service_reject(&dec_truncated);
+    free_fgmm_service_reject(&dec_truncated);
   }
 
-  // 5GMM cause, then a CAG information list IE, which encode_fgs_service_reject() doesn't encode: 16 octets announced, 1 present
+  // 5GMM cause, then a CAG information list IE, which encode_fgmm_service_reject() doesn't encode: 16 octets announced, 1 present
   uint8_t cag_enc[] = {Illegal_UE, IEI_CAG_INFO_LIST, 0x00, 0x10, 0x01};
   byte_array_t cag_ba = {.buf = cag_enc, .len = sizeof(cag_enc)};
-  fgs_service_reject_msg_t dec_cag = {0};
-  AssertFatal(decode_fgs_service_reject(&dec_cag, &cag_ba) < 0, "decode_fgs_service_reject() accepted a truncated CAG list\n");
-  free_fgs_service_reject(&dec_cag);
+  fgmm_service_reject_msg_t dec_cag = {0};
+  AssertFatal(decode_fgmm_service_reject(&dec_cag, &cag_ba) < 0, "decode_fgmm_service_reject() accepted a truncated CAG list\n");
+  free_fgmm_service_reject(&dec_cag);
 
   // 5GMM cause, then an EAP message IE
   const uint8_t eap[] = {0x01, 0x02, 0x00, 0x04};
   uint8_t eap_enc[] = {Illegal_UE, IEI_EAPMSG, 0x00, 0x04, 0x01, 0x02, 0x00, 0x04};
   byte_array_t eap_ba = {.buf = eap_enc, .len = sizeof(eap_enc)};
-  fgs_service_reject_msg_t dec_eap = {0};
-  AssertFatal(decode_fgs_service_reject(&dec_eap, &eap_ba) == sizeof(eap_enc), "decode_fgs_service_reject() failed\n");
+  fgmm_service_reject_msg_t dec_eap = {0};
+  AssertFatal(decode_fgmm_service_reject(&dec_eap, &eap_ba) == sizeof(eap_enc), "decode_fgmm_service_reject() failed\n");
   AssertFatal(dec_eap.cause == Illegal_UE, "Service Reject: cause mismatch\n");
   AssertFatal(dec_eap.eap_msg && dec_eap.eap_msg->len == sizeof(eap) && memcmp(dec_eap.eap_msg->buf, eap, sizeof(eap)) == 0,
               "Service Reject: EAP message mismatch\n");
-  free_fgs_service_reject(&dec_eap);
+  free_fgmm_service_reject(&dec_eap);
 
   const uint8_t status[MAX_NUM_PSI] = {[1] = PDU_SESSION_ACTIVE, [15] = PDU_SESSION_ACTIVE};
   uint8_t terminal_enc[] = {Illegal_UE, IEI_PDU_SESSION_STATUS, 2, 0x02, 0x80};
   byte_array_t terminal = {.buf = terminal_enc, .len = sizeof(terminal_enc)};
-  fgs_service_reject_msg_t dec_terminal = {0};
-  AssertFatal(decode_fgs_service_reject(&dec_terminal, &terminal) == sizeof(terminal_enc),
+  fgmm_service_reject_msg_t dec_terminal = {0};
+  AssertFatal(decode_fgmm_service_reject(&dec_terminal, &terminal) == sizeof(terminal_enc),
               "Service Reject: terminal bitmap length mismatch\n");
   AssertFatal(dec_terminal.has_psi_status && memcmp(dec_terminal.psi_status, status, sizeof(status)) == 0,
               "Service Reject: terminal PDU session status mismatch\n");
-  free_fgs_service_reject(&dec_terminal);
+  free_fgmm_service_reject(&dec_terminal);
 
   // An incomplete repeat at the end leaves the first bitmap intact.
   uint8_t repeat_no_length[] = {Illegal_UE, IEI_PDU_SESSION_STATUS, 2, 0x02, 0x80, IEI_PDU_SESSION_STATUS};
@@ -397,12 +400,12 @@ static void test_service_reject(void)
       {.buf = repeat_short, .len = sizeof(repeat_short)},
   };
   for (size_t i = 0; i < sizeofArray(repeats); i++) {
-    fgs_service_reject_msg_t msg = {0};
-    AssertFatal(decode_fgs_service_reject(&msg, &repeats[i]) == (int)repeats[i].len,
+    fgmm_service_reject_msg_t msg = {0};
+    AssertFatal(decode_fgmm_service_reject(&msg, &repeats[i]) == (int)repeats[i].len,
                 "Service Reject: incomplete repeat length mismatch\n");
     AssertFatal(msg.has_psi_status && memcmp(msg.psi_status, status, sizeof(status)) == 0,
                 "Service Reject: incomplete repeat changed the first bitmap\n");
-    free_fgs_service_reject(&msg);
+    free_fgmm_service_reject(&msg);
   }
 
   // T3446 must still be decoded after the extension octets, including a length above the known maximum of 32.
@@ -414,8 +417,8 @@ static void test_service_reject(void)
     const size_t timer_offset = 3 + len;
     memcpy(enc + timer_offset, timer, sizeof(timer));
     byte_array_t with_extensions = {.buf = enc, .len = timer_offset + sizeof(timer)};
-    fgs_service_reject_msg_t dec_extended = {0};
-    AssertFatal(decode_fgs_service_reject(&dec_extended, &with_extensions) == (int)with_extensions.len,
+    fgmm_service_reject_msg_t dec_extended = {0};
+    AssertFatal(decode_fgmm_service_reject(&dec_extended, &with_extensions) == (int)with_extensions.len,
                 "Service Reject: extended bitmap length mismatch for length %u\n",
                 len);
     AssertFatal(dec_extended.has_psi_status && memcmp(dec_extended.psi_status, status, sizeof(status)) == 0,
@@ -424,7 +427,7 @@ static void test_service_reject(void)
     AssertFatal(dec_extended.t3446 && dec_extended.t3446->unit == TWO_SECONDS && dec_extended.t3446->value == 10,
                 "Service Reject: T3446 mismatch after bitmap of length %u\n",
                 len);
-    free_fgs_service_reject(&dec_extended);
+    free_fgmm_service_reject(&dec_extended);
   }
 
   // Use exact-size buffers for incomplete tails so sanitizer runs can detect reads past the message.
@@ -437,22 +440,22 @@ static void test_service_reject(void)
       {.buf = short_extensions, .len = sizeof(short_extensions)},
   };
   for (size_t i = 0; i < sizeofArray(incomplete); i++) {
-    fgs_service_reject_msg_t dec_incomplete = {0};
-    AssertFatal(decode_fgs_service_reject(&dec_incomplete, &incomplete[i]) == (int)incomplete[i].len,
+    fgmm_service_reject_msg_t dec_incomplete = {0};
+    AssertFatal(decode_fgmm_service_reject(&dec_incomplete, &incomplete[i]) == (int)incomplete[i].len,
                 "Service Reject: incomplete bitmap length mismatch for %zu-byte message\n",
                 incomplete[i].len);
     AssertFatal(!dec_incomplete.has_psi_status, "Service Reject: incomplete PDU session status must be absent\n");
     AssertFatal(dec_incomplete.cause == Illegal_UE && dec_incomplete.t3446 && dec_incomplete.t3446->unit == TWO_SECONDS
                     && dec_incomplete.t3446->value == 10,
                 "Service Reject: incomplete bitmap must preserve cause and T3446\n");
-    free_fgs_service_reject(&dec_incomplete);
+    free_fgmm_service_reject(&dec_incomplete);
   }
 }
 
 /** @brief Test NAS Registration Reject enc/dec (plain AMF reject: cause only) */
 static void test_registration_reject(void)
 {
-  fgs_registration_reject_msg_t orig = {
+  fgmm_registration_reject_msg_t orig = {
       .cause = Illegal_UE,
   };
 
@@ -461,19 +464,19 @@ static void test_registration_reject(void)
   uint8_t buf[64] = {0};
   byte_array_t buffer = {.buf = buf, .len = sizeof(expected_enc)};
 
-  int encoded_length = encode_fgs_registration_reject(&buffer, &orig);
+  int encoded_length = encode_fgmm_registration_reject(&buffer, &orig);
   AssertFatal(encoded_length == sizeofArray(expected_enc),
-              "encode_fgs_registration_reject() failed: %d != %ld\n",
+              "encode_fgmm_registration_reject() failed: %d != %ld\n",
               encoded_length,
               sizeofArray(expected_enc));
   AssertFatal(memcmp(buffer.buf, expected_enc, buffer.len) == 0, "Encoding mismatch!\n");
 
-  fgs_registration_reject_msg_t dec = {0};
-  int decoded_length = decode_fgs_registration_reject(&dec, &buffer);
-  AssertFatal(decoded_length >= 0, "decode_fgs_registration_reject() failed\n");
-  AssertFatal(eq_registration_reject(&orig, &dec),
+  fgmm_registration_reject_msg_t dec = {0};
+  int decoded_length = decode_fgmm_registration_reject(&dec, &buffer);
+  AssertFatal(decoded_length >= 0, "decode_fgmm_registration_reject() failed\n");
+  AssertFatal(eq_fgmm_registration_reject(&orig, &dec),
               "test_registration_reject() failed: original and decoded messages do not match\n");
-  free_fgs_registration_reject(&dec);
+  free_fgmm_registration_reject(&dec);
 }
 
 /** @brief Test NAS Authentication Failure enc/dec */
@@ -515,7 +518,7 @@ static void test_auth_failure(void)
 static void test_security_mode_reject(void)
 {
   // Dummy NAS Security Mode Reject message
-  const fgs_security_mode_reject_msg orig = {
+  const fgmm_security_mode_reject_msg_t orig = {
       .cause = Illegal_UE,
   };
 
@@ -527,19 +530,20 @@ static void test_security_mode_reject(void)
   byte_array_t buffer = {.buf = buf, .len = sizeof(buf)};
 
   // Encode
-  int encoded_length = encode_fgs_security_mode_reject(&buffer, &orig);
-  AssertFatal(encoded_length == sizeofArray(expected_enc), "encode_fgs_security_mode_reject() failed\n");
+  int encoded_length = encode_fgmm_security_mode_reject(&buffer, &orig);
+  AssertFatal(encoded_length == sizeofArray(expected_enc), "encode_fgmm_security_mode_reject() failed\n");
 
   // Compare the raw encoded buffer with expected encoded data
   AssertFatal(memcmp(buffer.buf, expected_enc, encoded_length) == 0, "Encoding mismatch!\n");
 
   // Decode
-  fgs_security_mode_reject_msg dec = {0};
-  int decoded_length = decode_fgs_security_mode_reject(&dec, &buffer);
-  AssertFatal(decoded_length >= 0, "decode_fgs_security_mode_reject() failed\n");
+  fgmm_security_mode_reject_msg_t dec = {0};
+  int decoded_length = decode_fgmm_security_mode_reject(&dec, &buffer);
+  AssertFatal(decoded_length >= 0, "decode_fgmm_security_mode_reject() failed\n");
 
   // Compare original and decoded messages
-  AssertFatal(eq_sec_mode_reject(&orig, &dec), "test_sec_mode_reject() failed: original and decoded messages do not match\n");
+  AssertFatal(eq_fgmm_security_mode_reject(&orig, &dec),
+              "test_sec_mode_reject() failed: original and decoded messages do not match\n");
 }
 
 /**
@@ -577,7 +581,7 @@ static void test_auth_reject(void)
   AssertFatal(decoded_length >= 0, "decode_fgmm_auth_reject() failed\n");
 
   // Compare original and decoded messages
-  AssertFatal(eq_auth_reject(&orig, &dec), "test_auth_reject() failed: original and decoded messages do not match\n");
+  AssertFatal(eq_fgmm_auth_reject(&orig, &dec), "test_auth_reject() failed: original and decoded messages do not match\n");
 }
 
 /** @brief Test the plain 5GMM header enc/dec and the 5GSM header decoder; decoding must fail on a truncated header */
@@ -617,7 +621,7 @@ static void test_configuration_update_command(void)
       .guti = calloc_or_fail(1, sizeof(*orig.guti)),
   };
   orig.guti->guti.spare = 0b1111;
-  orig.guti->guti.typeofidentity = FGS_MOBILE_IDENTITY_5G_GUTI;
+  orig.guti->guti.typeofidentity = FGMM_MOBILE_IDENTITY_5G_GUTI;
   orig.guti->guti.mccdigit1 = 2;
   orig.guti->guti.mccdigit2 = 0;
   orig.guti->guti.mccdigit3 = 8;
