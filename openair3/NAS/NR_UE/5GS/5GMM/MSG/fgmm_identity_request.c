@@ -14,8 +14,11 @@ int decode_fgmm_identity_request(fgmm_identity_request_msg_t *msg, const byte_ar
     return -1;
   }
 
-  // Bits 3-1 (least significant 3 bits)
-  msg->identity_type = buffer->buf[0] & 0x07;
+  // Bits 3-1 (least significant 3 bits): unused values = SUCI (TS 24.501 Table 9.11.3.3.1)
+  uint8_t type = buffer->buf[0] & 0x07;
+  if (type == 0)
+    type = FGMM_IDENTITY_TYPE_SUCI;
+  msg->identity_type = type;
 
   return 1;
 }

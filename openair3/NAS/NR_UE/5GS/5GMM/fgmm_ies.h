@@ -104,6 +104,20 @@ int decode_pdu_session_ie(uint8_t *psi, const byte_array_t *buffer, bool *presen
 int encode_fgmm_cause(byte_array_t *buffer, const fgmm_cause_t *cause);
 int decode_fgmm_cause(fgmm_cause_t *cause, const byte_array_t *buffer);
 
+/* 5GS identity type (TS 24.501 clause 9.11.3.3) - Identity Request */
+#define FOREACH_FGMM_IDENTITY_TYPE(TYPE_DEF)  \
+  TYPE_DEF(FGMM_IDENTITY_TYPE_SUCI, 1)        \
+  TYPE_DEF(FGMM_IDENTITY_TYPE_5G_GUTI, 2)     \
+  TYPE_DEF(FGMM_IDENTITY_TYPE_IMEI, 3)        \
+  TYPE_DEF(FGMM_IDENTITY_TYPE_5G_S_TMSI, 4)   \
+  TYPE_DEF(FGMM_IDENTITY_TYPE_IMEISV, 5)      \
+  TYPE_DEF(FGMM_IDENTITY_TYPE_MAC_ADDRESS, 6) \
+  TYPE_DEF(FGMM_IDENTITY_TYPE_EUI_64, 7)
+
+typedef enum { FOREACH_FGMM_IDENTITY_TYPE(TO_ENUM) } fgmm_identity_type_t;
+
+static const text_info_t fgmm_identity_type_text[] = {FOREACH_FGMM_IDENTITY_TYPE(TO_TEXT)};
+
 /* 5GS mobile identity (TS 24.501 clause 9.11.3.4) */
 // 4x 1bit according to 9.11.3.4 5GS mobile identity (type 5G-S-TMSI)
 #define DIGIT1 0xF

@@ -1319,9 +1319,9 @@ static void handle_identity_request(as_nas_info_t *initialNasMsg, nr_ue_nas_t *n
 
   LOG_I(NAS,
         "Received IDENTITY REQUEST for identity type: %s\n",
-        print_info(msg.identity_type, fgmm_mobile_identity_type_text, sizeofArray(fgmm_mobile_identity_type_text)));
+        print_info(msg.identity_type, fgmm_identity_type_text, sizeofArray(fgmm_identity_type_text)));
 
-  if (mm_header.security_header_type == PLAIN_5GS_MSG && msg.identity_type != FGMM_MOBILE_IDENTITY_SUCI) {
+  if (mm_header.security_header_type == PLAIN_5GS_MSG && msg.identity_type != FGMM_IDENTITY_TYPE_SUCI) {
     // TS 24.501, 4.4.4.2: unprotected Identity Request is processable only when the requested identity is SUCI.
     LOG_E(NAS, "Drop unprotected Identity Request: SUCI required (TS 24.501 4.4.4.2), got %d\n", msg.identity_type);
     return;

@@ -11,7 +11,7 @@
 #include "fgmm_ies.h"
 
 typedef struct {
-  fgmm_mobile_identity_type_t identity_type;
+  fgmm_identity_type_t identity_type;
 } fgmm_identity_request_msg_t;
 
 int decode_fgmm_identity_request(fgmm_identity_request_msg_t *msg, const byte_array_t *buffer);
