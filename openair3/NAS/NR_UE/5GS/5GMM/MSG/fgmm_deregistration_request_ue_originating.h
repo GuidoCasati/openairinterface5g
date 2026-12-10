@@ -2,8 +2,8 @@
  * SPDX-License-Identifier: LicenseRef-CSSL-1.0
  */
 
-#ifndef FGS_DEREGISTRATION_REQUEST_UE_ORIGINATING_H_
-#define FGS_DEREGISTRATION_REQUEST_UE_ORIGINATING_H_
+#ifndef FGMM_DEREGISTRATION_REQUEST_UE_ORIGINATING_H_
+#define FGMM_DEREGISTRATION_REQUEST_UE_ORIGINATING_H_
 
 #include <stdint.h>
 #include "fgmm_ies.h"
@@ -41,4 +41,4 @@ int encode_fgs_deregistration_request_ue_originating(const fgs_deregistration_re
                                                      uint8_t *buffer,
                                                      uint32_t len);
 
-#endif /* ! defined(REGISTRATION_REQUEST_H_) */
+#endif /* ! defined(FGMM_REGISTRATION_REQUEST_H_) */

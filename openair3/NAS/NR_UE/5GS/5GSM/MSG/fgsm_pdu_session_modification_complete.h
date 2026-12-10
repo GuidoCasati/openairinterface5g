@@ -11,8 +11,8 @@
 #include <stdint.h>
 #include "MessageType.h"
 
-#ifndef PDU_SESSION_MODIFICATION_COMPLETE_H_
-#define PDU_SESSION_MODIFICATION_COMPLETE_H_
+#ifndef FGSM_PDU_SESSION_MODIFICATION_COMPLETE_H_
+#define FGSM_PDU_SESSION_MODIFICATION_COMPLETE_H_
 
 /*
  * Message name: PDU session modification complete
@@ -36,4 +36,4 @@ int encode_pdu_session_modification_complete(pdu_session_modification_complete_m
                                              uint8_t *buffer,
                                              uint32_t len);
 
-#endif /* ! defined(PDU_SESSION_MODIFICATION_COMPLETE_H_) */
+#endif /* ! defined(FGSM_PDU_SESSION_MODIFICATION_COMPLETE_H_) */

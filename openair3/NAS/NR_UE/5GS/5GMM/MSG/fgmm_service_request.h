@@ -12,8 +12,8 @@
 #include "fgmm_ies.h"
 #include "MessageType.h"
 
-#ifndef FGS_SERVICE_REQUEST_H_
-#define FGS_SERVICE_REQUEST_H_
+#ifndef FGMM_SERVICE_REQUEST_H_
+#define FGMM_SERVICE_REQUEST_H_
 
 /**
  * Message name: Service request (8.2.16 of 3GPP TS 24.501)
@@ -43,4 +43,4 @@ int decode_fgs_service_request(fgs_service_request_msg_t *sr, const uint8_t *buf
 void free_fgs_service_request(fgs_service_request_msg_t *msg);
 bool eq_fgs_service_request(const fgs_service_request_msg_t *a, const fgs_service_request_msg_t *b);
 
-#endif /* ! defined(FGS_SERVICE_REQUEST_H_) */
+#endif /* ! defined(FGMM_SERVICE_REQUEST_H_) */

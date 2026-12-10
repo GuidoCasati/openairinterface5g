@@ -6,7 +6,7 @@
  * \brief registration request procedures for gNB
  */
 
-#include "RegistrationRequest.h"
+#include "fgmm_registration_request.h"
 #include <stdbool.h>
 #include <string.h>
 #include <stdio.h>

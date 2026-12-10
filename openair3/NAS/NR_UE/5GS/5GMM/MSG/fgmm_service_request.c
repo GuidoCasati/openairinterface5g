@@ -11,7 +11,7 @@
 #include "TLVEncoder.h"
 #include "TLVDecoder.h"
 #include "common/utils/eq_check.h"
-#include "fgs_service_request.h"
+#include "fgmm_service_request.h"
 #include "fgmm_ies.h"
 #include "ServiceType.h"
 

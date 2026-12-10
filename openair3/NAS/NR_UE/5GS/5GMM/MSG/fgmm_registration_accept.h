@@ -16,8 +16,8 @@
 #include "fgmm_ies.h"
 #include "ds/byte_array.h"
 
-#ifndef REGISTRATION_ACCEPT_H_
-#define REGISTRATION_ACCEPT_H_
+#ifndef FGMM_REGISTRATION_ACCEPT_H_
+#define FGMM_REGISTRATION_ACCEPT_H_
 
 typedef enum {
   FGS_REGISTRATION_RESULT_3GPP = 1,
@@ -63,4 +63,4 @@ int encode_registration_accept(const registration_accept_msg *registrationaccept
 bool eq_fgmm_registration_accept(const registration_accept_msg *a, const registration_accept_msg *b);
 void free_fgmm_registration_accept(registration_accept_msg *msg);
 
-#endif /* ! defined(REGISTRATION_ACCEPT_H_) */
+#endif /* ! defined(FGMM_REGISTRATION_ACCEPT_H_) */

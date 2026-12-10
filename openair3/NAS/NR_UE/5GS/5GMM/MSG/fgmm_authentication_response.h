@@ -14,8 +14,8 @@
 #include "MessageType.h"
 #include "OctetString.h"
 
-#ifndef FGS_AUTHENTICATION_RESPONSE_H_
-#define FGS_AUTHENTICATION_RESPONSE_H_
+#ifndef FGMM_AUTHENTICATION_RESPONSE_H_
+#define FGMM_AUTHENTICATION_RESPONSE_H_
 
 #define FGS_AUTHENTICATION_RESPONSE_PARAMETER_IEI 0x2d
 #define FGS_AUTHENTICATION_RESPONSE_PARAMETER_MINIMUM_LENGTH 6
@@ -42,4 +42,4 @@ int encode_fgs_authentication_response(const fgs_authentication_response_msg *au
                                        uint8_t *buffer,
                                        uint32_t len);
 
-#endif /* ! defined(FGS_AUTHENTICATION_RESPONSE_H_) */
+#endif /* ! defined(FGMM_AUTHENTICATION_RESPONSE_H_) */

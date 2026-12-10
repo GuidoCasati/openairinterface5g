@@ -11,8 +11,8 @@
 #include "MessageType.h"
 #include "SecurityHeaderType.h"
 
-#ifndef FGS_IDENTITY_RESPONSE_H_
-#define FGS_IDENTITY_RESPONSE_H_
+#ifndef FGMM_IDENTITY_RESPONSE_H_
+#define FGMM_IDENTITY_RESPONSE_H_
 
 /*
  * Message name: Identity response
@@ -28,4 +28,4 @@ typedef struct fgmm_identity_response_msg_s {
 
 int encode_fgmm_identity_response(uint8_t *buffer, const fgmm_identity_response_msg *fgs_identity_reps, uint32_t len);
 
-#endif /* ! defined(FGS_IDENTITY_RESPONSE_H_) */
+#endif /* ! defined(FGMM_IDENTITY_RESPONSE_H_) */

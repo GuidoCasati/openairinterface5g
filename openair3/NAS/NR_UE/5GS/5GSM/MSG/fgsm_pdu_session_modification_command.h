@@ -2,8 +2,8 @@
  * SPDX-License-Identifier: LicenseRef-CSSL-1.0
  */
 
-#ifndef PDU_SESSION_MODIFICATION_COMMAND_H_
-#define PDU_SESSION_MODIFICATION_COMMAND_H_
+#ifndef FGSM_PDU_SESSION_MODIFICATION_COMMAND_H_
+#define FGSM_PDU_SESSION_MODIFICATION_COMMAND_H_
 
 #include <stdint.h>
 #include <stdbool.h>
@@ -49,4 +49,4 @@ int decode_pdu_session_modification_command(pdu_session_modification_command_msg
                                             uint8_t *buffer,
                                             uint32_t msg_length);
 
-#endif /* PDU_SESSION_MODIFICATION_COMMAND_H_ */
+#endif /* FGSM_PDU_SESSION_MODIFICATION_COMMAND_H_ */

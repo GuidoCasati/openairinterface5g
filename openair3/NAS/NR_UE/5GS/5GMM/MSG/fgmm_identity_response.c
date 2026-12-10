@@ -6,7 +6,7 @@
  * \brief identity response procedures for gNB
  */
 
-#include "FGSIdentityResponse.h"
+#include "fgmm_identity_response.h"
 #include <stdint.h>
 
 int encode_fgmm_identity_response(uint8_t *buffer, const fgmm_identity_response_msg *fgs_identity_reps, uint32_t len)

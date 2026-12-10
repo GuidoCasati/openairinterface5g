@@ -15,7 +15,7 @@
 #include "TLVDecoder.h"
 #include "nas_log.h"
 
-#include "FGSAuthenticationResponse.h"
+#include "fgmm_authentication_response.h"
 
 static int encode_fgs_authentication_response_parameter(const FGSAuthenticationResponseParameter *authenticationresponseparameter,
                                                         uint8_t iei,

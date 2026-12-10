@@ -4,7 +4,7 @@
 
 #include <netinet/in.h>
 #include <arpa/inet.h>
-#include "PduSessionModificationCommand.h"
+#include "fgsm_pdu_session_modification_command.h"
 #include "fgsm_ies.h"
 #include "common/utils/LOG/log.h"
 #include "common/utils/utils.h"

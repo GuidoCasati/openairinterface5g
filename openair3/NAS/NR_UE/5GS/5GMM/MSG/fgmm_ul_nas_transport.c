@@ -6,7 +6,7 @@
  * \brief uplink nas transport procedures
  */
 
-#include "FGSUplinkNasTransport.h"
+#include "fgmm_ul_nas_transport.h"
 #include <netinet/in.h>
 #include <stdint.h>
 #include <string.h>

@@ -11,8 +11,8 @@
 #include "MessageType.h"
 #include "SecurityHeaderType.h"
 
-#ifndef FGS_NAS_SECURITY_MODE_COMPLETE_H_
-#define FGS_NAS_SECURITY_MODE_COMPLETE_H_
+#ifndef FGMM_SECURITY_MODE_COMPLETE_H_
+#define FGMM_SECURITY_MODE_COMPLETE_H_
 
 /*
  * Message name: security mode complete
@@ -29,4 +29,4 @@ typedef struct fgs_security_mode_complete_msg_tag {
 
 int encode_fgs_security_mode_complete(const fgs_security_mode_complete_msg *fgs_security_mode_comp, uint8_t *buffer, uint32_t len);
 
-#endif /* ! defined(FGS_NAS_SECURITY_MODE_COMPLETE_H_) */
+#endif /* ! defined(FGMM_SECURITY_MODE_COMPLETE_H_) */

@@ -2,8 +2,8 @@
  * SPDX-License-Identifier: LicenseRef-CSSL-1.0
  */
 
-#ifndef FGS_IDENTITY_REQUEST_H
-#define FGS_IDENTITY_REQUEST_H
+#ifndef FGMM_IDENTITY_REQUEST_H_
+#define FGMM_IDENTITY_REQUEST_H_
 
 #include <stdint.h>
 #include <stdbool.h>
@@ -16,4 +16,4 @@ typedef struct {
 
 int decode_fgs_identity_request(fgs_identity_request_msg_t *msg, const byte_array_t *buffer);
 
-#endif /* FGS_IDENTITY_REQUEST_H */
+#endif /* FGMM_IDENTITY_REQUEST_H_ */

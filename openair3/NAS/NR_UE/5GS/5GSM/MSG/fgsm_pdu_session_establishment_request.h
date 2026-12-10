@@ -11,8 +11,8 @@
 #include <stdint.h>
 #include "MessageType.h"
 
-#ifndef PDU_SESSION_ESTABLISHMENT_REQUEST_H_
-#define PDU_SESSION_ESTABLISHMENT_REQUEST_H_
+#ifndef FGSM_PDU_SESSION_ESTABLISHMENT_REQUEST_H_
+#define FGSM_PDU_SESSION_ESTABLISHMENT_REQUEST_H_
 
 /*
  * Message name: pdu session establishment request
@@ -33,4 +33,4 @@ typedef struct pdu_session_establishment_request_msg_tag {
 
 int encode_pdu_session_establishment_request(pdu_session_establishment_request_msg *pdusessionestablishrequest, uint8_t *buffer);
 
-#endif /* ! defined(PDU_SESSION_ESTABLISHMENT_REQUEST_H_) */
+#endif /* ! defined(FGSM_PDU_SESSION_ESTABLISHMENT_REQUEST_H_) */

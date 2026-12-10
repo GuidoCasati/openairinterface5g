@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: LicenseRef-CSSL-1.0
  */
 
-#include "FGSDeregistrationRequestUEOriginating.h"
+#include "fgmm_deregistration_request_ue_originating.h"
 #include <stdint.h>
 
 #define IEI_NULL 0x00

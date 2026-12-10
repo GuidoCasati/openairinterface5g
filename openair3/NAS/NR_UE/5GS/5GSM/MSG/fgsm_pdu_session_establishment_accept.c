@@ -4,7 +4,7 @@
 
 #include <netinet/in.h>
 #include <arpa/inet.h>
-#include "PduSessionEstablishmentAccept.h"
+#include "fgsm_pdu_session_establishment_accept.h"
 #include "fgsm_ies.h"
 #include "common/utils/LOG/log.h"
 #include "common/utils/utils.h" // text_info_t, TO_ENUM, TO_TEXT

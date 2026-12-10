@@ -12,8 +12,8 @@
 #include "OctetString.h"
 #include "SecurityHeaderType.h"
 
-#ifndef FGS_UPLINK_NAS_TRANSPORT_H_
-#define FGS_UPLINK_NAS_TRANSPORT_H_
+#ifndef FGMM_UL_NAS_TRANSPORT_H_
+#define FGMM_UL_NAS_TRANSPORT_H_
 
 /*
  * Message name: uplink nas transpaort
@@ -47,4 +47,4 @@ typedef struct fgs_uplink_nas_transport_msg_tag {
 
 int encode_fgs_uplink_nas_transport(const fgs_uplink_nas_transport_msg *fgs_security_mode_comp, uint8_t *buffer, uint32_t len);
 
-#endif /* ! defined(FGS_UPLINK_NAS_TRANSPORT_H_) */
+#endif /* ! defined(FGMM_UL_NAS_TRANSPORT_H_) */

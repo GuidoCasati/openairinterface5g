@@ -2,8 +2,8 @@
  * SPDX-License-Identifier: LicenseRef-CSSL-1.0
  */
 
-#ifndef PDU_SESSION_ESTABLISHMENT_ACCEPT_H_
-#define PDU_SESSION_ESTABLISHMENT_ACCEPT_H_
+#ifndef FGSM_PDU_SESSION_ESTABLISHMENT_ACCEPT_H_
+#define FGSM_PDU_SESSION_ESTABLISHMENT_ACCEPT_H_
 
 #include <stdint.h>
 #include <stdbool.h>

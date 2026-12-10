@@ -2,8 +2,8 @@
  * SPDX-License-Identifier: LicenseRef-CSSL-1.0
  */
 
-#ifndef FGS_NAS_security_mode_reject_H_
-#define FGS_NAS_security_mode_reject_H_
+#ifndef FGMM_SECURITY_MODE_REJECT_H_
+#define FGMM_SECURITY_MODE_REJECT_H_
 
 #include <stdint.h>
 #include "fgmm_ies.h"
@@ -27,4 +27,4 @@ int encode_fgs_security_mode_reject(byte_array_t *buffer, const fgs_security_mod
 int decode_fgs_security_mode_reject(fgs_security_mode_reject_msg *msg, const byte_array_t *buffer);
 bool eq_sec_mode_reject(const fgs_security_mode_reject_msg *a, const fgs_security_mode_reject_msg *b);
 
-#endif /* ! defined(FGS_NAS_security_mode_reject_H_) */
+#endif /* ! defined(FGMM_SECURITY_MODE_REJECT_H_) */

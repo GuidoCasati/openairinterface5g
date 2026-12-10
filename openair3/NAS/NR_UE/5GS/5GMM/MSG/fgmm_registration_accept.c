@@ -11,7 +11,7 @@
 #include <string.h>
 #include <stdint.h>
 #include "conversions.h"
-#include "RegistrationAccept.h"
+#include "fgmm_registration_accept.h"
 #include "fgs_nas_utils.h"
 #include "common/utils/eq_check.h"
 #include "common/utils/utils.h"

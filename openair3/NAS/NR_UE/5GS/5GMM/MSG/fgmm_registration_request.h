@@ -12,8 +12,8 @@
 #include "MessageType.h"
 #include "SecurityHeaderType.h"
 
-#ifndef REGISTRATION_REQUEST_H_
-#define REGISTRATION_REQUEST_H_
+#ifndef FGMM_REGISTRATION_REQUEST_H_
+#define FGMM_REGISTRATION_REQUEST_H_
 
 typedef uint8_t FGSRegistrationType;
 
@@ -141,4 +141,4 @@ int decode_registration_request(registration_request_msg *registrationrequest, c
 
 int encode_registration_request(const registration_request_msg *registrationrequest, uint8_t *buffer, uint32_t len);
 
-#endif /* ! defined(REGISTRATION_REQUEST_H_) */
+#endif /* ! defined(FGMM_REGISTRATION_REQUEST_H_) */

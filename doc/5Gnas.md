@@ -77,11 +77,11 @@ Layout under [`openair3/NAS/NR_UE/5GS/`](../openair3/NAS/NR_UE/5GS):
 ├── fgs_nas_utils.h            UPDATE/ENCODE/DECODE macros
 ├── 5GMM/
 │   ├── fgmm_ies.{c,h}         §9.11.3 shared 5GMM IEs
-│   └── MSG/                   §8.2 per-PDU codecs
+│   └── MSG/                   §8.2 fgmm_<message>.{c,h}
 └── 5GSM/
     ├── fgsm_ies.{c,h}         §9.11.4 shared 5GSM IEs
     ├── QoS/                   packet filter
-    └── MSG/                   §8.3 per-PDU codecs
+    └── MSG/                   §8.3 fgsm_<message>.{c,h}
 ```
 
 | Path | Role |
@@ -91,10 +91,10 @@ Layout under [`openair3/NAS/NR_UE/5GS/`](../openair3/NAS/NR_UE/5GS):
 | [`fgs_common_ies.h`](../openair3/NAS/NR_UE/5GS/fgs_common_ies.h) / [`.c`](../openair3/NAS/NR_UE/5GS/fgs_common_ies.c) | Common IEs (clause 9.11.2): EAP, GPRS timer |
 | [`fgs_nas_utils.h`](../openair3/NAS/NR_UE/5GS/fgs_nas_utils.h) | NAS helpers, macros (`UPDATE_BYTE_ARRAY`, `ENCODE_NAS_IE`, `DECODE_NAS_IE`) |
 | [`5GMM/fgmm_ies.h`](../openair3/NAS/NR_UE/5GS/5GMM/fgmm_ies.h) / [`.c`](../openair3/NAS/NR_UE/5GS/5GMM/fgmm_ies.c) | Shared 5GMM IEs (clause 9.11.3): cause, PSI status, mobile identity, NAS message container |
-| [`5GMM/MSG/`](../openair3/NAS/NR_UE/5GS/5GMM/MSG) | 5GMM message payloads (clause 8.2); message-local IEs live with their PDU |
+| [`5GMM/MSG/`](../openair3/NAS/NR_UE/5GS/5GMM/MSG) | 5GMM messages (clause 8.2): `fgmm_<message>.{c,h}` (Table 9.7.1 stems); message-local IEs live with their message |
 | [`5GSM/fgsm_ies.h`](../openair3/NAS/NR_UE/5GS/5GSM/fgsm_ies.h) / [`.c`](../openair3/NAS/NR_UE/5GS/5GSM/fgsm_ies.c) | Shared 5GSM IEs (clause 9.11.4) |
 | [`5GSM/QoS/`](../openair3/NAS/NR_UE/5GS/5GSM/QoS) | Packet filter |
-| [`5GSM/MSG/`](../openair3/NAS/NR_UE/5GS/5GSM/MSG) | 5GSM message payloads (clause 8.3) |
+| [`5GSM/MSG/`](../openair3/NAS/NR_UE/5GS/5GSM/MSG) | 5GSM messages (clause 8.3): `fgsm_<message>.{c,h}` (Table 9.7.2 stems) |
 
 Include / call direction (handlers -> message format and MSG; MSG -> shared IEs):
 
@@ -104,8 +104,8 @@ flowchart TB
   F["fgs_nas_lib<br/>§9.1.1 message format"]
   C["fgs_common_ies<br/>§9.11.2"]
   U["fgs_nas_utils"]
-  MM["5GMM/MSG/<Message><br/>§8.2"]
-  SM["5GSM/MSG/<Message><br/>§8.3"]
+  MM["5GMM/MSG/fgmm_*<br/>§8.2"]
+  SM["5GSM/MSG/fgsm_*<br/>§8.3"]
   ML["5GMM/fgmm_ies<br/>§9.11.3"]
   SL["5GSM/fgsm_ies<br/>§9.11.4"]
   Q["5GSM/QoS/"]

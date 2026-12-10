@@ -3,7 +3,7 @@
  */
 
 #include <stdint.h>
-#include "FGSNASSecurityModeReject.h"
+#include "fgmm_security_mode_reject.h"
 #include "common/utils/ds/byte_array.h"
 #include "common/utils/eq_check.h"
 #include "fgmm_ies.h"

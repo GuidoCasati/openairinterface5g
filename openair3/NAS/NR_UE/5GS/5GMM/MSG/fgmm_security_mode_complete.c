@@ -6,7 +6,7 @@
  * \brief security mode complete procedures for gNB
  */
 
-#include "FGSNASSecurityModeComplete.h"
+#include "fgmm_security_mode_complete.h"
 #include <stdint.h>
 #include "fgmm_ies.h"
 

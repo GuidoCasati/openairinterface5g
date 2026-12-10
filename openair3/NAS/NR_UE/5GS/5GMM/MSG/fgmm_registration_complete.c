@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: LicenseRef-CSSL-1.0
  */
 
-#include "RegistrationComplete.h"
+#include "fgmm_registration_complete.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include "nas_log.h"

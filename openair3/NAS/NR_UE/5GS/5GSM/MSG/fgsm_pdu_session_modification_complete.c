@@ -6,7 +6,7 @@
  * \brief PDU session modification complete procedures
  */
 
-#include "PduSessionModificationComplete.h"
+#include "fgsm_pdu_session_modification_complete.h"
 #include <stdint.h>
 #include "TLVEncoder.h"
 

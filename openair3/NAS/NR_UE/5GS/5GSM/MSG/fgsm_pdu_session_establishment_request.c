@@ -6,7 +6,7 @@
  * \brief pdu session establishment request procedures
  */
 
-#include "PduSessionEstablishRequest.h"
+#include "fgsm_pdu_session_establishment_request.h"
 #include <stdint.h>
 #include "TLVEncoder.h"
 

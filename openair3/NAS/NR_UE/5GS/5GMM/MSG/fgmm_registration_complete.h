@@ -7,8 +7,8 @@
 #include "OctetString.h"
 #include "SecurityHeaderType.h"
 
-#ifndef REGISTRATION_COMPLETE_H_
-#define REGISTRATION_COMPLETE_H_
+#ifndef FGMM_REGISTRATION_COMPLETE_H_
+#define FGMM_REGISTRATION_COMPLETE_H_
 
 #define SOR_TRANSPARENT_CONTAINER_MINIMUM_LENGTH 2 // [length]+[length]
 #define SOR_TRANSPARENT_CONTAINER_MAXIMUM_LENGTH 65538 // [IEI]+[length]+[length]+[ESM msg]
@@ -38,4 +38,4 @@ int decode_registration_complete(registration_complete_msg *registrationcomplete
 
 int encode_registration_complete(const registration_complete_msg *registrationcomplete, uint8_t *buffer, uint32_t len);
 
-#endif /* ! defined(REGISTRATION_COMPLETE_H_) */
+#endif /* ! defined(FGMM_REGISTRATION_COMPLETE_H_) */
